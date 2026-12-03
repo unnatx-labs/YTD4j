@@ -12,7 +12,7 @@ import java.util.Objects;
 import java.util.function.BiConsumer;
 
 /**
- * Top URL entry bar supporting clipboard paste, single-video override, and async media probing.
+ * Top URL entry bar supporting clipboard paste, keyboard focus shortcuts, single-video override, and async probing.
  */
 public final class UrlInputPanel extends JPanel {
 
@@ -23,16 +23,17 @@ public final class UrlInputPanel extends JPanel {
     private final BiConsumer<String, Boolean> onProbeRequested;
 
     public UrlInputPanel(BiConsumer<String, Boolean> onProbeRequested) {
-        super(new MigLayout("insets 16 18 12 18, fillx", "[grow, fill]8[]8[]", "[]8[]"));
+        super(new MigLayout("insets 14 18 10 18, fillx", "[grow, fill]8[]8[]", "[]8[]"));
         this.onProbeRequested = Objects.requireNonNull(onProbeRequested, "onProbeRequested must not be null");
 
         this.urlField = new JTextField();
-        this.urlField.putClientProperty("JTextField.placeholderText", "Paste a YouTube video or playlist URL...");
+        this.urlField.putClientProperty("JTextField.placeholderText",
+                "Paste or drag-and-drop a YouTube video or playlist URL... (Ctrl+L)");
         this.urlField.putClientProperty("JTextField.showClearButton", true);
         this.urlField.addActionListener(e -> submitUrl());
 
         this.pasteButton = new JButton("Paste");
-        this.pasteButton.setToolTipText("Paste URL from clipboard and fetch info");
+        this.pasteButton.setToolTipText("Paste URL from clipboard and fetch info (Ctrl+Shift+V)");
         this.pasteButton.addActionListener(e -> pasteFromClipboard());
 
         this.fetchButton = new JButton("Fetch Info");
@@ -56,18 +57,19 @@ public final class UrlInputPanel extends JPanel {
         fetchButton.setText(loading ? "Fetching..." : "Fetch Info");
     }
 
-    public void setUrlText(String url) {
-        urlField.setText(url);
+    public void focusUrlField() {
+        urlField.requestFocusInWindow();
+        urlField.selectAll();
     }
 
-    private void submitUrl() {
-        String url = urlField.getText();
+    public void submitExternalUrl(String url) {
         if (url != null && !url.isBlank()) {
-            onProbeRequested.accept(url.trim(), singleVideoOnlyCheck.isSelected());
+            urlField.setText(url.trim());
+            submitUrl();
         }
     }
 
-    private void pasteFromClipboard() {
+    public void pasteFromClipboard() {
         try {
             Object data = Toolkit.getDefaultToolkit().getSystemClipboard().getData(DataFlavor.stringFlavor);
             if (data instanceof String text && !text.isBlank()) {
@@ -78,6 +80,13 @@ public final class UrlInputPanel extends JPanel {
                 }
             }
         } catch (Exception ignored) {
+        }
+    }
+
+    private void submitUrl() {
+        String url = urlField.getText();
+        if (url != null && !url.isBlank()) {
+            onProbeRequested.accept(url.trim(), singleVideoOnlyCheck.isSelected());
         }
     }
 }

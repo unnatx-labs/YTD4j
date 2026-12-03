@@ -30,6 +30,9 @@ class JsonSettingsRepositoryTest {
         assertThat(loaded.downloadDirectory()).isEqualTo(defaultDownloadDir.toString());
         assertThat(loaded.theme()).isEqualTo(AppTheme.DARK);
         assertThat(loaded.maxConcurrentDownloads()).isEqualTo(2);
+        assertThat(loaded.downloadSubtitles()).isFalse();
+        assertThat(loaded.subtitleLanguages()).isEqualTo("en.*");
+        assertThat(loaded.rateLimit()).isEmpty();
     }
 
     @Test
@@ -46,7 +49,10 @@ class JsonSettingsRepositoryTest {
                 false,
                 true,
                 "/usr/local/bin/yt-dlp",
-                "/usr/local/bin/ffmpeg"
+                "/usr/local/bin/ffmpeg",
+                true,
+                "en.*,hi.*",
+                "5M"
         );
 
         repo.save(custom);

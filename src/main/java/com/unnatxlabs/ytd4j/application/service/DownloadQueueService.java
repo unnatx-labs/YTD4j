@@ -2,6 +2,7 @@ package com.unnatxlabs.ytd4j.application.service;
 
 import com.unnatxlabs.ytd4j.application.port.in.DownloadQueueUseCase;
 import com.unnatxlabs.ytd4j.application.port.in.ManageBinariesUseCase;
+import com.unnatxlabs.ytd4j.application.port.in.ManageHistoryUseCase;
 import com.unnatxlabs.ytd4j.application.port.in.ManageSettingsUseCase;
 import com.unnatxlabs.ytd4j.application.port.out.DownloadHandle;
 import com.unnatxlabs.ytd4j.application.port.out.DownloadOutcome;
@@ -39,6 +40,7 @@ public final class DownloadQueueService implements DownloadQueueUseCase {
     private final MediaEnginePort mediaEngine;
     private final ManageSettingsUseCase settingsUseCase;
     private final ManageBinariesUseCase binariesUseCase;
+    private final ManageHistoryUseCase historyUseCase;
     private final EventBusPort eventBus;
     private final ExecutorService executor;
 
@@ -51,12 +53,14 @@ public final class DownloadQueueService implements DownloadQueueUseCase {
             MediaEnginePort mediaEngine,
             ManageSettingsUseCase settingsUseCase,
             ManageBinariesUseCase binariesUseCase,
+            ManageHistoryUseCase historyUseCase,
             EventBusPort eventBus,
             ExecutorService executor
     ) {
         this.mediaEngine = Objects.requireNonNull(mediaEngine, "mediaEngine must not be null");
         this.settingsUseCase = Objects.requireNonNull(settingsUseCase, "settingsUseCase must not be null");
         this.binariesUseCase = Objects.requireNonNull(binariesUseCase, "binariesUseCase must not be null");
+        this.historyUseCase = Objects.requireNonNull(historyUseCase, "historyUseCase must not be null");
         this.eventBus = Objects.requireNonNull(eventBus, "eventBus must not be null");
         this.executor = Objects.requireNonNull(executor, "executor must not be null");
     }
@@ -333,6 +337,11 @@ public final class DownloadQueueService implements DownloadQueueUseCase {
 
         eventBus.publish(DownloadTaskUpdatedEvent.of(updated));
         if (updated.status() == DownloadStatus.COMPLETED) {
+            try {
+                historyUseCase.recordCompletion(updated);
+            } catch (Exception ex) {
+                log.warn("Unable to record completed download in history", ex);
+            }
             eventBus.publish(StatusMessageEvent.success("Completed: " + updated.selection().title()));
         } else if (updated.status() == DownloadStatus.FAILED) {
             eventBus.publish(StatusMessageEvent.error("Failed: " + updated.selection().title()));

@@ -7,16 +7,19 @@ import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.unnatxlabs.ytd4j.application.port.in.DownloadQueueUseCase;
 import com.unnatxlabs.ytd4j.application.port.in.GetAppMetadataUseCase;
 import com.unnatxlabs.ytd4j.application.port.in.ManageBinariesUseCase;
+import com.unnatxlabs.ytd4j.application.port.in.ManageHistoryUseCase;
 import com.unnatxlabs.ytd4j.application.port.in.ManageSettingsUseCase;
 import com.unnatxlabs.ytd4j.application.port.in.ProbeMediaUseCase;
 import com.unnatxlabs.ytd4j.application.port.out.AppMetadataPort;
 import com.unnatxlabs.ytd4j.application.port.out.BinaryManagerPort;
 import com.unnatxlabs.ytd4j.application.port.out.EventBusPort;
+import com.unnatxlabs.ytd4j.application.port.out.HistoryRepositoryPort;
 import com.unnatxlabs.ytd4j.application.port.out.MediaEnginePort;
 import com.unnatxlabs.ytd4j.application.port.out.SettingsRepositoryPort;
 import com.unnatxlabs.ytd4j.application.service.AppMetadataService;
 import com.unnatxlabs.ytd4j.application.service.BinarySetupService;
 import com.unnatxlabs.ytd4j.application.service.DownloadQueueService;
+import com.unnatxlabs.ytd4j.application.service.HistoryService;
 import com.unnatxlabs.ytd4j.application.service.MediaProbeService;
 import com.unnatxlabs.ytd4j.application.service.SettingsService;
 import org.slf4j.Logger;
@@ -80,6 +83,14 @@ public class AppConfig {
     }
 
     @Bean
+    public ManageHistoryUseCase manageHistoryUseCase(
+            HistoryRepositoryPort historyRepository,
+            EventBusPort eventBus
+    ) {
+        return new HistoryService(historyRepository, eventBus);
+    }
+
+    @Bean
     public ManageBinariesUseCase manageBinariesUseCase(
             BinaryManagerPort binaryManager,
             ManageSettingsUseCase settingsUseCase,
@@ -104,9 +115,10 @@ public class AppConfig {
             MediaEnginePort mediaEngine,
             ManageSettingsUseCase settingsUseCase,
             ManageBinariesUseCase binariesUseCase,
+            ManageHistoryUseCase historyUseCase,
             EventBusPort eventBus,
             @Qualifier("ioExecutor") ExecutorService ioExecutor
     ) {
-        return new DownloadQueueService(mediaEngine, settingsUseCase, binariesUseCase, eventBus, ioExecutor);
+        return new DownloadQueueService(mediaEngine, settingsUseCase, binariesUseCase, historyUseCase, eventBus, ioExecutor);
     }
 }

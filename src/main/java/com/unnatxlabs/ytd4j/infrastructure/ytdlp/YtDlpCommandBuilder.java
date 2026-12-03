@@ -66,6 +66,8 @@ public final class YtDlpCommandBuilder {
             builder.ffmpegLocation(binaries.ffmpeg().executablePath());
         }
 
+        builder.rateLimit(settings.rateLimit());
+
         QualityPreset preset = selection.preset();
         if (selection.usesCustomFormat()) {
             builder.format(selection.customFormatId());
@@ -73,6 +75,7 @@ public final class YtDlpCommandBuilder {
                 builder.mergeOutputFormat(selection.outputContainer());
             }
             builder.embedThumbnail(settings.embedThumbnail());
+            builder.subtitles(settings.downloadSubtitles(), settings.subtitleLanguages());
         } else if (preset.isAudioOnly()) {
             builder.format(preset.ytDlpFormatSelector())
                     .extractAudio(preset.audioFormat())
@@ -83,6 +86,7 @@ public final class YtDlpCommandBuilder {
                 builder.mergeOutputFormat(selection.outputContainer());
             }
             builder.embedThumbnail(settings.embedThumbnail());
+            builder.subtitles(settings.downloadSubtitles(), settings.subtitleLanguages());
         }
 
         return builder.url(selection.url()).build();
@@ -195,6 +199,25 @@ public final class YtDlpCommandBuilder {
     public YtDlpCommandBuilder printAfterMoveFilepath(String prefix) {
         args.add("--print");
         args.add("after_move:" + prefix + "%(filepath)s");
+        return this;
+    }
+
+    public YtDlpCommandBuilder subtitles(boolean enabled, String languages) {
+        if (enabled) {
+            args.add("--write-subs");
+            args.add("--write-auto-subs");
+            args.add("--sub-langs");
+            args.add((languages == null || languages.isBlank()) ? "en.*" : languages.trim());
+            args.add("--embed-subs");
+        }
+        return this;
+    }
+
+    public YtDlpCommandBuilder rateLimit(String limit) {
+        if (limit != null && !limit.isBlank()) {
+            args.add("--limit-rate");
+            args.add(limit.trim());
+        }
         return this;
     }
 

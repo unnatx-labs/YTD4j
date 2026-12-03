@@ -3,7 +3,9 @@ package com.unnatxlabs.ytd4j.ui.download;
 import com.unnatxlabs.ytd4j.application.port.in.DownloadQueueUseCase;
 import com.unnatxlabs.ytd4j.application.port.in.ManageSettingsUseCase;
 import com.unnatxlabs.ytd4j.application.port.in.ProbeMediaUseCase;
+import com.unnatxlabs.ytd4j.domain.event.BinariesStatusChangedEvent;
 import com.unnatxlabs.ytd4j.domain.event.SettingsUpdatedEvent;
+import com.unnatxlabs.ytd4j.domain.model.BinariesStatus;
 import com.unnatxlabs.ytd4j.domain.model.DownloadSelection;
 import com.unnatxlabs.ytd4j.domain.model.MediaProbeResult;
 import com.unnatxlabs.ytd4j.domain.model.PlaylistInfo;
@@ -16,14 +18,16 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JProgressBar;
 import javax.swing.SwingUtilities;
+import javax.swing.TransferHandler;
 import java.awt.CardLayout;
 import java.awt.Font;
 import java.awt.Window;
+import java.awt.datatransfer.DataFlavor;
 import java.util.List;
 import java.util.Objects;
 
 /**
- * Main Downloader workspace combining URL probing, Single-Video preview, Playlist picker, and live Download Queue.
+ * Main Downloader workspace combining missing-binary banner, URL drag-and-drop, media preview, playlist picker, and live queue.
  */
 public final class DownloaderTabPanel extends JPanel {
 
@@ -36,6 +40,8 @@ public final class DownloaderTabPanel extends JPanel {
     private final DownloadQueueUseCase downloadQueueUseCase;
     private final ManageSettingsUseCase settingsUseCase;
 
+    private final JPanel missingBinariesBanner;
+    private final JLabel bannerTextLabel;
     private final UrlInputPanel urlInputPanel;
     private final CardLayout previewCards;
     private final JPanel previewContainer;
@@ -48,13 +54,31 @@ public final class DownloaderTabPanel extends JPanel {
             ProbeMediaUseCase probeMediaUseCase,
             DownloadQueueUseCase downloadQueueUseCase,
             ManageSettingsUseCase settingsUseCase,
-            SwingEdtEventBridge eventBridge
+            SwingEdtEventBridge eventBridge,
+            Runnable onOpenBinarySetup
     ) {
-        super(new MigLayout("insets 0, fill, wrap 1", "[grow, fill]", "[]4[]12[grow, fill]"));
+        super(new MigLayout("insets 0, fill, wrap 1", "[grow, fill]", "[]0[]4[]12[grow, fill]"));
         this.probeMediaUseCase = Objects.requireNonNull(probeMediaUseCase, "probeMediaUseCase must not be null");
         this.downloadQueueUseCase = Objects.requireNonNull(downloadQueueUseCase, "downloadQueueUseCase must not be null");
         this.settingsUseCase = Objects.requireNonNull(settingsUseCase, "settingsUseCase must not be null");
         Objects.requireNonNull(eventBridge, "eventBridge must not be null");
+        Objects.requireNonNull(onOpenBinarySetup, "onOpenBinarySetup must not be null");
+
+        // Non-intrusive first-run banner shown only when yt-dlp or ffmpeg is missing
+        this.bannerTextLabel = new JLabel("yt-dlp or ffmpeg is not installed yet.");
+        this.bannerTextLabel.setFont(bannerTextLabel.getFont().deriveFont(Font.BOLD, 12.5f));
+        JButton installNowBtn = new JButton("Setup Binaries...");
+        installNowBtn.putClientProperty("FlatLaf.styleClass", "default");
+        installNowBtn.addActionListener(e -> onOpenBinarySetup.run());
+
+        JPanel innerBanner = new JPanel(new MigLayout("insets 10 14 10 14, fillx", "[grow, fill]12[]", "[]"));
+        innerBanner.putClientProperty("FlatLaf.style", "arc: 10; border: 1,1,1,1,#D9822B,1,10");
+        innerBanner.add(bannerTextLabel, "growx");
+        innerBanner.add(installNowBtn);
+
+        this.missingBinariesBanner = new JPanel(new MigLayout("insets 12 18 0 18, fillx", "[grow, fill]", "[]"));
+        this.missingBinariesBanner.add(innerBanner, "growx");
+        this.missingBinariesBanner.setVisible(false);
 
         this.urlInputPanel = new UrlInputPanel(this::handleProbeRequest);
 
@@ -79,12 +103,71 @@ public final class DownloaderTabPanel extends JPanel {
 
         DownloadQueuePanel queuePanel = new DownloadQueuePanel(downloadQueueUseCase, eventBridge);
 
+        add(missingBinariesBanner, "growx, hidemode 3");
         add(urlInputPanel, "growx");
         add(previewContainer, "growx");
         add(queuePanel, "grow");
 
+        installUrlDropHandler();
+
         eventBridge.subscribe(SettingsUpdatedEvent.class, event ->
                 videoPreviewPanel.setDefaultOutputDirectory(event.settings().downloadDirectory()));
+        eventBridge.subscribe(BinariesStatusChangedEvent.class, event -> updateBinariesBanner(event.status()));
+    }
+
+    public void focusUrlInput() {
+        urlInputPanel.focusUrlField();
+    }
+
+    public void pasteAndFetch() {
+        urlInputPanel.pasteFromClipboard();
+    }
+
+    public void loadAndProbeUrl(String url) {
+        urlInputPanel.submitExternalUrl(url);
+    }
+
+    private void updateBinariesBanner(BinariesStatus status) {
+        if (status.allReady()) {
+            missingBinariesBanner.setVisible(false);
+            return;
+        }
+        String missing;
+        if (!status.ytDlp().isAvailable() && !status.ffmpeg().isAvailable()) {
+            missing = "yt-dlp and ffmpeg are not installed yet. Click Setup Binaries to automatically download them.";
+        } else if (!status.ytDlp().isAvailable()) {
+            missing = "yt-dlp is not installed yet. Click Setup Binaries to download it.";
+        } else {
+            missing = "ffmpeg is not installed (needed for merging 1080p+/4K video and MP3 extraction).";
+        }
+        bannerTextLabel.setText(missing);
+        missingBinariesBanner.setVisible(true);
+        revalidate();
+    }
+
+    private void installUrlDropHandler() {
+        setTransferHandler(new TransferHandler() {
+            @Override
+            public boolean canImport(TransferSupport support) {
+                return support.isDataFlavorSupported(DataFlavor.stringFlavor);
+            }
+
+            @Override
+            public boolean importData(TransferSupport support) {
+                if (!canImport(support)) {
+                    return false;
+                }
+                try {
+                    String dropped = String.valueOf(support.getTransferable().getTransferData(DataFlavor.stringFlavor)).trim();
+                    if (dropped.startsWith("http://") || dropped.startsWith("https://")) {
+                        urlInputPanel.submitExternalUrl(dropped);
+                        return true;
+                    }
+                } catch (Exception ignored) {
+                }
+                return false;
+            }
+        });
     }
 
     private void handleProbeRequest(String url, boolean ignorePlaylist) {
@@ -159,7 +242,7 @@ public final class DownloaderTabPanel extends JPanel {
         JPanel card = new JPanel(new MigLayout("insets 22 24 22 24, wrap 1, align center", "[center]", "[]6[]"));
         card.putClientProperty("FlatLaf.style", "arc: 14; border: 1,1,1,1,$Component.borderColor,1,14");
 
-        JLabel title = new JLabel("Paste a YouTube Video or Playlist Link Above");
+        JLabel title = new JLabel("Paste or Drag-and-Drop a YouTube Video or Playlist Link");
         title.setFont(title.getFont().deriveFont(Font.BOLD, 15f));
 
         JLabel desc = new JLabel("YTD4j will inspect available resolutions, audio streams, and playlist entries before downloading.");

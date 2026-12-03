@@ -29,13 +29,18 @@ public final class AboutDialog extends JDialog {
         super(owner, "About " + metadata.name(), true);
         setResizable(false);
 
-        JPanel content = new JPanel(new MigLayout("insets 24, wrap 1, fillx", "[grow, fill]", "[]8[]14[]14[]20[]"));
+        JPanel content = new JPanel(new MigLayout("insets 24, wrap 1, fillx", "[grow, fill]", "[]14[]14[]20[]"));
 
         JLabel titleLabel = new JLabel(metadata.name());
         titleLabel.setFont(titleLabel.getFont().deriveFont(Font.BOLD, 22f));
 
         JLabel subtitleLabel = new JLabel("Cross-platform YouTube video & playlist downloader");
         subtitleLabel.putClientProperty("FlatLaf.style", "foreground: $Label.disabledForeground");
+
+        JPanel brandHeader = new JPanel(new MigLayout("insets 0, fillx", "[]14[grow, fill]", "[]2[]"));
+        brandHeader.add(new JLabel(AppIcons.appLogo(44)), "cell 0 0 1 2, aligny center");
+        brandHeader.add(titleLabel, "cell 1 0");
+        brandHeader.add(subtitleLabel, "cell 1 1");
 
         JPanel details = new JPanel(new MigLayout("insets 0, wrap 2", "[right]12[grow, fill]", "[]6[]6[]6[]"));
         details.add(mutedLabel("Version:"));
@@ -58,8 +63,7 @@ public final class AboutDialog extends JDialog {
         closeButton.addActionListener(e -> dispose());
         getRootPane().setDefaultButton(closeButton);
 
-        content.add(titleLabel);
-        content.add(subtitleLabel);
+        content.add(brandHeader, "growx");
         content.add(new JSeparator(), "growx");
         content.add(details, "growx");
         content.add(closeButton, "alignx right, width 90!");

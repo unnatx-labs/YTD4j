@@ -3,13 +3,16 @@ package com.unnatxlabs.ytd4j.ui.main;
 import com.unnatxlabs.ytd4j.application.port.in.DownloadQueueUseCase;
 import com.unnatxlabs.ytd4j.application.port.in.GetAppMetadataUseCase;
 import com.unnatxlabs.ytd4j.application.port.in.ManageBinariesUseCase;
+import com.unnatxlabs.ytd4j.application.port.in.ManageHistoryUseCase;
 import com.unnatxlabs.ytd4j.application.port.in.ManageSettingsUseCase;
 import com.unnatxlabs.ytd4j.application.port.in.ProbeMediaUseCase;
 import com.unnatxlabs.ytd4j.domain.event.ThemeChangedEvent;
 import com.unnatxlabs.ytd4j.domain.model.AppMetadata;
 import com.unnatxlabs.ytd4j.ui.common.AboutDialog;
+import com.unnatxlabs.ytd4j.ui.common.AppIcons;
 import com.unnatxlabs.ytd4j.ui.download.DownloaderTabPanel;
 import com.unnatxlabs.ytd4j.ui.edt.SwingEdtEventBridge;
+import com.unnatxlabs.ytd4j.ui.history.HistoryPanel;
 import com.unnatxlabs.ytd4j.ui.settings.BinarySetupDialog;
 import com.unnatxlabs.ytd4j.ui.settings.SettingsDialog;
 import com.unnatxlabs.ytd4j.ui.theme.ThemeManager;
@@ -17,15 +20,22 @@ import net.miginfocom.swing.MigLayout;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Component;
 
+import javax.swing.AbstractAction;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
+import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTabbedPane;
+import javax.swing.KeyStroke;
 import javax.swing.UIManager;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.Toolkit;
+import java.awt.event.ActionEvent;
+import java.awt.event.InputEvent;
+import java.awt.event.KeyEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.util.Objects;
@@ -42,9 +52,13 @@ public final class MainFrame extends JFrame {
     private final ManageBinariesUseCase binariesUseCase;
     private final ProbeMediaUseCase probeMediaUseCase;
     private final DownloadQueueUseCase downloadQueueUseCase;
+    private final ManageHistoryUseCase historyUseCase;
     private final ThemeManager themeManager;
     private final SwingEdtEventBridge eventBridge;
+
     private final JButton themeToggleButton;
+    private JTabbedPane workspaceTabs;
+    private DownloaderTabPanel downloaderTabPanel;
     private Runnable onExitCallback = () -> {};
 
     public MainFrame(
@@ -53,6 +67,7 @@ public final class MainFrame extends JFrame {
             ManageBinariesUseCase binariesUseCase,
             ProbeMediaUseCase probeMediaUseCase,
             DownloadQueueUseCase downloadQueueUseCase,
+            ManageHistoryUseCase historyUseCase,
             ThemeManager themeManager,
             SwingEdtEventBridge eventBridge
     ) {
@@ -61,19 +76,21 @@ public final class MainFrame extends JFrame {
         this.binariesUseCase = Objects.requireNonNull(binariesUseCase, "binariesUseCase must not be null");
         this.probeMediaUseCase = Objects.requireNonNull(probeMediaUseCase, "probeMediaUseCase must not be null");
         this.downloadQueueUseCase = Objects.requireNonNull(downloadQueueUseCase, "downloadQueueUseCase must not be null");
+        this.historyUseCase = Objects.requireNonNull(historyUseCase, "historyUseCase must not be null");
         this.themeManager = Objects.requireNonNull(themeManager, "themeManager must not be null");
         this.eventBridge = Objects.requireNonNull(eventBridge, "eventBridge must not be null");
 
         setTitle(metadata.name() + " — YouTube Video & Playlist Downloader");
+        setIconImages(AppIcons.windowIcons());
         setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
-        setMinimumSize(new Dimension(920, 660));
-        setPreferredSize(new Dimension(1080, 760));
+        setMinimumSize(new Dimension(940, 680));
+        setPreferredSize(new Dimension(1100, 780));
 
         this.themeToggleButton = new JButton();
-        updateThemeButtonText();
+        updateThemeButtonAppearance();
         this.themeToggleButton.addActionListener(e -> themeManager.toggleLightDark());
 
-        eventBridge.subscribe(ThemeChangedEvent.class, e -> updateThemeButtonText());
+        eventBridge.subscribe(ThemeChangedEvent.class, e -> updateThemeButtonAppearance());
 
         setJMenuBar(new AppMenuBar(
                 themeManager,
@@ -90,6 +107,7 @@ public final class MainFrame extends JFrame {
         root.add(new StatusBarPanel(metadata, eventBridge, this::openBinarySetupDialog), "growx");
 
         setContentPane(root);
+        registerGlobalShortcuts();
         pack();
         setLocationRelativeTo(null);
 
@@ -109,8 +127,10 @@ public final class MainFrame extends JFrame {
     }
 
     private JPanel buildHeaderPanel() {
-        JPanel header = new JPanel(new MigLayout("insets 14 18 14 18, fillx", "[grow, fill][]8[]8[]", "[]2[]"));
+        JPanel header = new JPanel(new MigLayout("insets 12 18 12 18, fillx", "[]12[grow, fill][]8[]8[]", "[]2[]"));
         header.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, UIManager.getColor("Component.borderColor")));
+
+        JLabel logoLabel = new JLabel(AppIcons.appLogo(36));
 
         JLabel title = new JLabel(metadata.name());
         title.setFont(title.getFont().deriveFont(Font.BOLD, 19f));
@@ -118,68 +138,82 @@ public final class MainFrame extends JFrame {
         JLabel subtitle = new JLabel("Clean, robust yt-dlp & ffmpeg desktop client by " + metadata.organization());
         subtitle.putClientProperty("FlatLaf.style", "foreground: $Label.disabledForeground");
 
-        JButton binariesButton = new JButton("Binaries");
+        JButton binariesButton = new JButton("Binaries", AppIcons.themed("wrench", 15));
         binariesButton.addActionListener(e -> openBinarySetupDialog());
 
-        JButton settingsButton = new JButton("Settings");
+        JButton settingsButton = new JButton("Settings", AppIcons.themed("settings", 15));
         settingsButton.addActionListener(e -> openSettingsDialog());
 
-        header.add(title, "cell 0 0");
-        header.add(subtitle, "cell 0 1");
-        header.add(binariesButton, "cell 1 0 1 2, aligny center");
-        header.add(settingsButton, "cell 2 0 1 2, aligny center");
-        header.add(themeToggleButton, "cell 3 0 1 2, aligny center");
+        header.add(logoLabel, "cell 0 0 1 2, aligny center");
+        header.add(title, "cell 1 0");
+        header.add(subtitle, "cell 1 1");
+        header.add(binariesButton, "cell 2 0 1 2, aligny center");
+        header.add(settingsButton, "cell 3 0 1 2, aligny center");
+        header.add(themeToggleButton, "cell 4 0 1 2, aligny center");
         return header;
     }
 
     private JTabbedPane buildWorkspaceTabs() {
-        JTabbedPane tabs = new JTabbedPane();
-        tabs.putClientProperty("JTabbedPane.tabType", "underlined");
-        tabs.putClientProperty("JTabbedPane.tabHeight", 38);
+        this.workspaceTabs = new JTabbedPane();
+        workspaceTabs.putClientProperty("JTabbedPane.tabType", "underlined");
+        workspaceTabs.putClientProperty("JTabbedPane.tabHeight", 38);
 
-        tabs.addTab("Downloader", new DownloaderTabPanel(
+        this.downloaderTabPanel = new DownloaderTabPanel(
                 probeMediaUseCase,
                 downloadQueueUseCase,
                 settingsUseCase,
-                eventBridge
-        ));
+                eventBridge,
+                this::openBinarySetupDialog
+        );
 
-        tabs.addTab("History", buildEmptyStatePanel(
-                "No Completed Downloads Yet",
-                "Your completed video and audio downloads will appear here with quick actions to open files or re-download.",
-                "History persistence will be added in Phase 5."
-        ));
+        HistoryPanel historyPanel = new HistoryPanel(
+                historyUseCase,
+                eventBridge,
+                url -> {
+                    workspaceTabs.setSelectedIndex(0);
+                    downloaderTabPanel.loadAndProbeUrl(url);
+                }
+        );
 
-        return tabs;
+        workspaceTabs.addTab("Downloader", AppIcons.themed("download", 15), downloaderTabPanel);
+        workspaceTabs.addTab("History", AppIcons.themed("history", 15), historyPanel);
+
+        return workspaceTabs;
     }
 
-    private JPanel buildEmptyStatePanel(String heading, String description, String footnote) {
-        JPanel wrapper = new JPanel(new MigLayout("insets 24, fill", "[grow, center]", "[grow, center]"));
+    private void registerGlobalShortcuts() {
+        int menuMask = Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx();
+        JComponent rootPane = getRootPane();
 
-        JPanel card = new JPanel(new MigLayout("insets 32 36 32 36, wrap 1, align center", "[center, 540!]", "[]10[]16[]"));
-        card.putClientProperty("FlatLaf.style",
-                "arc: 16; background: $Panel.background; border: 1,1,1,1,$Component.borderColor,1,16");
-
-        JLabel titleLabel = new JLabel(heading);
-        titleLabel.setFont(titleLabel.getFont().deriveFont(Font.BOLD, 17f));
-
-        JLabel descLabel = new JLabel("<html><div style='text-align: center;'>" + description + "</div></html>");
-        descLabel.putClientProperty("FlatLaf.style", "foreground: $Label.disabledForeground");
-
-        JLabel footLabel = new JLabel("<html><div style='text-align: center;'>" + footnote + "</div></html>");
-        footLabel.setFont(footLabel.getFont().deriveFont(Font.ITALIC, 12f));
-        footLabel.putClientProperty("FlatLaf.style", "foreground: $Label.disabledForeground");
-
-        card.add(titleLabel);
-        card.add(descLabel, "growx");
-        card.add(footLabel, "growx");
-
-        wrapper.add(card);
-        return wrapper;
+        bindShortcut(rootPane, "focusUrl", KeyStroke.getKeyStroke(KeyEvent.VK_L, menuMask), () -> {
+            workspaceTabs.setSelectedIndex(0);
+            downloaderTabPanel.focusUrlInput();
+        });
+        bindShortcut(rootPane, "pasteAndFetch",
+                KeyStroke.getKeyStroke(KeyEvent.VK_V, menuMask | InputEvent.SHIFT_DOWN_MASK), () -> {
+                    workspaceTabs.setSelectedIndex(0);
+                    downloaderTabPanel.pasteAndFetch();
+                });
+        bindShortcut(rootPane, "tabDownloader", KeyStroke.getKeyStroke(KeyEvent.VK_1, menuMask),
+                () -> workspaceTabs.setSelectedIndex(0));
+        bindShortcut(rootPane, "tabHistory", KeyStroke.getKeyStroke(KeyEvent.VK_2, menuMask),
+                () -> workspaceTabs.setSelectedIndex(1));
     }
 
-    private void updateThemeButtonText() {
-        themeToggleButton.setText(themeManager.isDarkActive() ? "Light Mode" : "Dark Mode");
+    private static void bindShortcut(JComponent target, String actionKey, KeyStroke keyStroke, Runnable action) {
+        target.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(keyStroke, actionKey);
+        target.getActionMap().put(actionKey, new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                action.run();
+            }
+        });
+    }
+
+    private void updateThemeButtonAppearance() {
+        boolean dark = themeManager.isDarkActive();
+        themeToggleButton.setText(dark ? "Light Mode" : "Dark Mode");
+        themeToggleButton.setIcon(AppIcons.themed(dark ? "sun" : "moon", 15));
     }
 
     private void showAboutDialog() {

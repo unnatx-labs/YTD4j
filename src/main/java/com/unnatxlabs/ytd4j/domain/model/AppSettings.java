@@ -13,11 +13,15 @@ public record AppSettings(
         boolean embedMetadata,
         boolean embedThumbnail,
         String customYtDlpPath,
-        String customFfmpegPath
+        String customFfmpegPath,
+        boolean downloadSubtitles,
+        String subtitleLanguages,
+        String rateLimit
 ) {
     public static final int MIN_CONCURRENT_DOWNLOADS = 1;
     public static final int MAX_CONCURRENT_DOWNLOADS = 6;
     public static final String DEFAULT_FILENAME_TEMPLATE = "%(title)s [%(id)s].%(ext)s";
+    public static final String DEFAULT_SUBTITLE_LANGUAGES = "en.*";
 
     public AppSettings {
         downloadDirectory = (downloadDirectory == null || downloadDirectory.isBlank()) ? "" : downloadDirectory.trim();
@@ -26,8 +30,12 @@ public record AppSettings(
         filenameTemplate = (filenameTemplate == null || filenameTemplate.isBlank())
                 ? DEFAULT_FILENAME_TEMPLATE
                 : filenameTemplate.trim();
-        customYtDlpPath = normalizeOptionalPath(customYtDlpPath);
-        customFfmpegPath = normalizeOptionalPath(customFfmpegPath);
+        customYtDlpPath = normalizeOptional(customYtDlpPath);
+        customFfmpegPath = normalizeOptional(customFfmpegPath);
+        subtitleLanguages = (subtitleLanguages == null || subtitleLanguages.isBlank())
+                ? DEFAULT_SUBTITLE_LANGUAGES
+                : subtitleLanguages.trim();
+        rateLimit = normalizeOptional(rateLimit);
     }
 
     public static AppSettings defaults(String defaultDownloadDir) {
@@ -39,6 +47,9 @@ public record AppSettings(
                 true,
                 true,
                 "",
+                "",
+                false,
+                DEFAULT_SUBTITLE_LANGUAGES,
                 ""
         );
     }
@@ -52,7 +63,10 @@ public record AppSettings(
                 embedMetadata,
                 embedThumbnail,
                 customYtDlpPath,
-                customFfmpegPath
+                customFfmpegPath,
+                downloadSubtitles,
+                subtitleLanguages,
+                rateLimit
         );
     }
 
@@ -65,11 +79,14 @@ public record AppSettings(
                 embedMetadata,
                 embedThumbnail,
                 customYtDlpPath,
-                customFfmpegPath
+                customFfmpegPath,
+                downloadSubtitles,
+                subtitleLanguages,
+                rateLimit
         );
     }
 
-    private static String normalizeOptionalPath(String value) {
+    private static String normalizeOptional(String value) {
         return (value == null || value.isBlank()) ? "" : value.trim();
     }
 }

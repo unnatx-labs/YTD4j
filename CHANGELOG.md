@@ -21,3 +21,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Downloader workspace UI (`UrlInputPanel`, `MediaPreviewPanel` with async thumbnail preview & preset/exact format selection, and `PlaylistPickerDialog` with search filter & range picking).
 - Concurrent download queue engine (`DownloadTask` state machine, `DownloadQueueService`, `YtDlpProgressParser`, live cancellation & retry).
 - Live progress queue UI (`DownloadQueuePanel`, `DownloadItemCard` with real-time progress bar, speed, ETA, status badges, retry, cancel, and open-folder).
+- Persisted download history (`JsonHistoryRepository`, `HistoryService`, searchable `HistoryPanel` with open file, open folder, copy URL, re-download, and clear actions).
+- Subtitle download/embedding (`--write-subs`, `--write-auto-subs`, `--sub-langs`, `--embed-subs`) and download speed rate limiting (`--limit-rate`) in `SettingsDialog` and `YtDlpCommandBuilder`.
+- Custom vector SVG icons (`AppIcons` via `FlatSVGIcon`), drag-and-drop URL support, missing-binaries setup banner, and global keyboard shortcuts (`Ctrl/Cmd+L`, `Ctrl/Cmd+Shift+V`, `Ctrl/Cmd+1`, `Ctrl/Cmd+2`).

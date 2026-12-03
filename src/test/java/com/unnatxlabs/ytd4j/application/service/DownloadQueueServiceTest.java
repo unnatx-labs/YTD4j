@@ -1,6 +1,7 @@
 package com.unnatxlabs.ytd4j.application.service;
 
 import com.unnatxlabs.ytd4j.application.port.in.ManageBinariesUseCase;
+import com.unnatxlabs.ytd4j.application.port.in.ManageHistoryUseCase;
 import com.unnatxlabs.ytd4j.application.port.in.ManageSettingsUseCase;
 import com.unnatxlabs.ytd4j.application.port.out.DownloadHandle;
 import com.unnatxlabs.ytd4j.application.port.out.DownloadOutcome;
@@ -37,6 +38,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -52,6 +55,9 @@ class DownloadQueueServiceTest {
     private ManageBinariesUseCase binariesUseCase;
 
     @Mock
+    private ManageHistoryUseCase historyUseCase;
+
+    @Mock
     private EventBusPort eventBus;
 
     private ExecutorService executor;
@@ -60,7 +66,10 @@ class DownloadQueueServiceTest {
     @BeforeEach
     void setUp() {
         executor = Executors.newVirtualThreadPerTaskExecutor();
-        AppSettings settings = new AppSettings("/downloads", AppTheme.DARK, 2, "%(title)s.%(ext)s", true, true, "", "");
+        AppSettings settings = new AppSettings(
+                "/downloads", AppTheme.DARK, 2, "%(title)s.%(ext)s",
+                true, true, "", "", false, "en.*", ""
+        );
         BinariesStatus ready = new BinariesStatus(
                 new BinaryInfo(BinaryTool.YT_DLP, BinarySource.MANAGED, Path.of("/bin/yt-dlp"), "2026.11"),
                 new BinaryInfo(BinaryTool.FFMPEG, BinarySource.MANAGED, Path.of("/bin/ffmpeg"), "7.1")
@@ -68,7 +77,9 @@ class DownloadQueueServiceTest {
         lenient().when(settingsUseCase.getSettings()).thenReturn(settings);
         lenient().when(binariesUseCase.getCachedStatus()).thenReturn(ready);
 
-        queueService = new DownloadQueueService(mediaEngine, settingsUseCase, binariesUseCase, eventBus, executor);
+        queueService = new DownloadQueueService(
+                mediaEngine, settingsUseCase, binariesUseCase, historyUseCase, eventBus, executor
+        );
     }
 
     @AfterEach
@@ -127,6 +138,7 @@ class DownloadQueueServiceTest {
         futures.get(enqueued.get(2).id()).complete(DownloadOutcome.completed(Path.of("/downloads/v3.mp4")));
 
         awaitCondition(() -> queueService.getTasks().stream().allMatch(t -> t.status() == DownloadStatus.COMPLETED));
+        verify(historyUseCase, times(3)).recordCompletion(any(DownloadTask.class));
         queueService.clearFinished();
         assertThat(queueService.getTasks()).isEmpty();
     }

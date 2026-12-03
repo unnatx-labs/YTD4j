@@ -25,7 +25,7 @@ import java.io.File;
 import java.util.Objects;
 
 /**
- * Modal preferences dialog for download folder, theme, concurrency, metadata, and custom binary overrides.
+ * Modal preferences dialog for download folder, theme, concurrency, metadata, subtitles, rate limit, and custom binaries.
  */
 public final class SettingsDialog extends JDialog {
 
@@ -38,6 +38,9 @@ public final class SettingsDialog extends JDialog {
     private final JTextField filenameTemplateField;
     private final JCheckBox embedMetadataCheck;
     private final JCheckBox embedThumbnailCheck;
+    private final JCheckBox downloadSubtitlesCheck;
+    private final JTextField subtitleLanguagesField;
+    private final JTextField rateLimitField;
     private final JTextField customYtDlpField;
     private final JTextField customFfmpegField;
 
@@ -52,13 +55,13 @@ public final class SettingsDialog extends JDialog {
         this.binariesUseCase = Objects.requireNonNull(binariesUseCase, "binariesUseCase must not be null");
 
         AppSettings current = settingsUseCase.getSettings();
-        setMinimumSize(new Dimension(640, 480));
+        setMinimumSize(new Dimension(660, 560));
         setResizable(false);
 
-        JPanel root = new JPanel(new MigLayout("insets 20, wrap 1, fillx", "[grow, fill]", "[]12[]14[]12[]14[]16[]"));
+        JPanel root = new JPanel(new MigLayout("insets 20, wrap 1, fillx", "[grow, fill]", "[]10[]12[]10[]12[]14[]"));
 
         // General Section
-        JPanel generalPanel = new JPanel(new MigLayout("insets 0, fillx", "[150!, right]12[grow, fill]6[]", "[]8[]8[]"));
+        JPanel generalPanel = new JPanel(new MigLayout("insets 0, fillx", "[155!, right]12[grow, fill]6[]", "[]8[]8[]"));
         this.downloadDirField = new JTextField(current.downloadDirectory());
         JButton browseDownloadBtn = new JButton("Browse...");
         browseDownloadBtn.addActionListener(e -> chooseDirectory(downloadDirField));
@@ -83,24 +86,40 @@ public final class SettingsDialog extends JDialog {
         generalPanel.add(new JLabel("Max concurrent jobs:"));
         generalPanel.add(concurrencySpinner, "span 2, width 80!");
 
-        // Output Section
-        JPanel outputPanel = new JPanel(new MigLayout("insets 0, fillx", "[150!, right]12[grow, fill]", "[]8[]6[]"));
+        // Output & Subtitles Section
+        JPanel outputPanel = new JPanel(new MigLayout("insets 0, fillx", "[155!, right]12[grow, fill]", "[]8[]8[]6[]6[]8[]"));
         this.filenameTemplateField = new JTextField(current.filenameTemplate());
         this.filenameTemplateField.setToolTipText(
                 "yt-dlp output template, e.g. %(title)s [%(id)s].%(ext)s or %(uploader)s/%(title)s.%(ext)s"
         );
+        this.rateLimitField = new JTextField(current.rateLimit());
+        this.rateLimitField.putClientProperty("JTextField.placeholderText", "Unlimited (e.g. 5M or 500K)");
+
         this.embedMetadataCheck = new JCheckBox("Embed title, artist, and video metadata into output files", current.embedMetadata());
         this.embedThumbnailCheck = new JCheckBox("Embed video thumbnail as cover art (when supported)", current.embedThumbnail());
+        this.downloadSubtitlesCheck = new JCheckBox("Download & embed subtitles (including auto-generated)", current.downloadSubtitles());
+
+        this.subtitleLanguagesField = new JTextField(current.subtitleLanguages());
+        this.subtitleLanguagesField.putClientProperty("JTextField.placeholderText", "e.g. en.*,hi");
+        this.subtitleLanguagesField.setEnabled(current.downloadSubtitles());
+        this.downloadSubtitlesCheck.addActionListener(e ->
+                subtitleLanguagesField.setEnabled(downloadSubtitlesCheck.isSelected()));
 
         outputPanel.add(new JLabel("Filename template:"));
         outputPanel.add(filenameTemplateField, "growx, wrap");
+        outputPanel.add(new JLabel("Speed limit:"));
+        outputPanel.add(rateLimitField, "width 220!, wrap");
         outputPanel.add(new JLabel());
         outputPanel.add(embedMetadataCheck, "wrap");
         outputPanel.add(new JLabel());
-        outputPanel.add(embedThumbnailCheck);
+        outputPanel.add(embedThumbnailCheck, "wrap");
+        outputPanel.add(new JLabel());
+        outputPanel.add(downloadSubtitlesCheck, "wrap");
+        outputPanel.add(new JLabel("Subtitle languages:"));
+        outputPanel.add(subtitleLanguagesField, "width 220!");
 
         // Binaries Override Section
-        JPanel binariesPanel = new JPanel(new MigLayout("insets 0, fillx", "[150!, right]12[grow, fill]6[]4[]", "[]8[]8[]"));
+        JPanel binariesPanel = new JPanel(new MigLayout("insets 0, fillx", "[155!, right]12[grow, fill]6[]4[]", "[]8[]8[]"));
         this.customYtDlpField = new JTextField(current.customYtDlpPath());
         this.customYtDlpField.putClientProperty("JTextField.placeholderText", "Auto-detect managed binary or system PATH");
         JButton browseYtDlpBtn = new JButton("Browse...");
@@ -150,7 +169,7 @@ public final class SettingsDialog extends JDialog {
 
         root.add(sectionHeader("General"), "growx");
         root.add(generalPanel, "growx");
-        root.add(sectionHeader("Output & Post-Processing"), "growx");
+        root.add(sectionHeader("Output, Subtitles & Rate Limit"), "growx");
         root.add(outputPanel, "growx");
         root.add(sectionHeader("CLI Binaries (Optional Overrides)"), "growx");
         root.add(binariesPanel, "growx");
@@ -182,7 +201,10 @@ public final class SettingsDialog extends JDialog {
                 embedMetadataCheck.isSelected(),
                 embedThumbnailCheck.isSelected(),
                 customYtDlpField.getText().trim(),
-                customFfmpegField.getText().trim()
+                customFfmpegField.getText().trim(),
+                downloadSubtitlesCheck.isSelected(),
+                subtitleLanguagesField.getText().trim(),
+                rateLimitField.getText().trim()
         );
 
         settingsUseCase.updateSettings(updated);
