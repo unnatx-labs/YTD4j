@@ -54,7 +54,7 @@ public final class PlaylistPickerDialog extends JDialog {
         setMinimumSize(new Dimension(780, 560));
         setPreferredSize(new Dimension(860, 620));
 
-        JPanel root = new JPanel(new MigLayout("insets 18, fill, wrap 1", "[grow, fill]", "[]4[]12[]10[grow, fill]12[]12[]"));
+        JPanel root = new JPanel(new MigLayout("insets 18, fill, wrap 1", "[grow, fill]", "[]4[]12[]10[grow, fill]12[]10[]10[]"));
 
         JLabel titleLabel = new JLabel(playlist.title());
         titleLabel.setFont(titleLabel.getFont().deriveFont(Font.BOLD, 17f));
@@ -67,16 +67,17 @@ public final class PlaylistPickerDialog extends JDialog {
         searchField.putClientProperty("JTextField.placeholderText", "Filter by title or channel...");
         searchField.putClientProperty("JTextField.showClearButton", true);
 
-        JTextField rangeField = new JTextField();
+        JTextField rangeField = new JTextField(14);
         rangeField.putClientProperty("JTextField.placeholderText", "Range e.g. 1-10, 15");
+        rangeField.putClientProperty("JTextField.showClearButton", true);
 
         JButton applyRangeBtn = new JButton("Select Range");
         JButton selectAllBtn = new JButton("All");
         JButton selectNoneBtn = new JButton("None");
 
-        JPanel toolbar = new JPanel(new MigLayout("insets 0, fillx", "[grow, fill]10[150!]4[]8[]4[]", "[]"));
+        JPanel toolbar = new JPanel(new MigLayout("insets 0, fillx", "[grow, fill]10[175!, fill]4[]8[]4[]", "[]"));
         toolbar.add(searchField, "growx");
-        toolbar.add(rangeField);
+        toolbar.add(rangeField, "growx");
         toolbar.add(applyRangeBtn);
         toolbar.add(selectAllBtn);
         toolbar.add(selectNoneBtn);
@@ -107,10 +108,10 @@ public final class PlaylistPickerDialog extends JDialog {
         JButton browseBtn = new JButton("Browse...");
         browseBtn.addActionListener(e -> chooseOutputFolder());
 
-        JPanel optionsPanel = new JPanel(new MigLayout("insets 0, fillx", "[]8[250!]8[90!]14[]8[grow, fill]6[]", "[]"));
+        JPanel optionsPanel = new JPanel(new MigLayout("insets 0, fillx", "[]8[240!, fill]8[90!, fill]14[]8[grow, fill]6[]", "[]"));
         optionsPanel.add(new JLabel("Quality:"));
-        optionsPanel.add(presetCombo);
-        optionsPanel.add(containerCombo);
+        optionsPanel.add(presetCombo, "growx");
+        optionsPanel.add(containerCombo, "growx");
         optionsPanel.add(new JLabel("Folder:"));
         optionsPanel.add(outputDirField, "growx");
         optionsPanel.add(browseBtn);
@@ -155,13 +156,15 @@ public final class PlaylistPickerDialog extends JDialog {
             tableModel.setAllSelected(false);
             updateAddButtonLabel();
         });
-        applyRangeBtn.addActionListener(e -> {
+        Runnable applyRange = () -> {
             Set<Integer> indices = parseRangeSpec(rangeField.getText(), playlist.count());
             if (!indices.isEmpty()) {
                 tableModel.selectByIndices(indices);
                 updateAddButtonLabel();
             }
-        });
+        };
+        applyRangeBtn.addActionListener(e -> applyRange.run());
+        rangeField.addActionListener(e -> applyRange.run());
         tableModel.addTableModelListener(e -> updateAddButtonLabel());
 
         root.add(titleLabel, "growx");
