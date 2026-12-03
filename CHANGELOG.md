@@ -1,0 +1,16 @@
+# Changelog
+
+All notable changes to **YTD4j** will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+- Project foundation with Maven, Java 21 LTS, Spring Context, FlatLaf, MigLayout, Jackson, and Logback.
+- Hexagonal architecture package layout (`domain`, `application`, `infrastructure`, `ui`) enforced by ArchUnit tests.
+- Cross-platform OS detection (`OsPlatform`) and OS-standard application paths (`AppPaths`).
+- Event-driven Swing EDT bridge (`SwingEdtEventBridge`) and `ThemeManager` (Light / Dark / System).
+- Initial runnable Swing shell (`MainFrame`, `AppMenuBar`, `StatusBarPanel`, `AboutDialog`).
+- Multi-OS GitHub Actions CI workflow (Windows, macOS, Linux).
