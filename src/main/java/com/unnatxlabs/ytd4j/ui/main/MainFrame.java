@@ -1,5 +1,6 @@
 package com.unnatxlabs.ytd4j.ui.main;
 
+import com.unnatxlabs.ytd4j.application.port.in.DownloadQueueUseCase;
 import com.unnatxlabs.ytd4j.application.port.in.GetAppMetadataUseCase;
 import com.unnatxlabs.ytd4j.application.port.in.ManageBinariesUseCase;
 import com.unnatxlabs.ytd4j.application.port.in.ManageSettingsUseCase;
@@ -40,6 +41,7 @@ public final class MainFrame extends JFrame {
     private final ManageSettingsUseCase settingsUseCase;
     private final ManageBinariesUseCase binariesUseCase;
     private final ProbeMediaUseCase probeMediaUseCase;
+    private final DownloadQueueUseCase downloadQueueUseCase;
     private final ThemeManager themeManager;
     private final SwingEdtEventBridge eventBridge;
     private final JButton themeToggleButton;
@@ -50,6 +52,7 @@ public final class MainFrame extends JFrame {
             ManageSettingsUseCase settingsUseCase,
             ManageBinariesUseCase binariesUseCase,
             ProbeMediaUseCase probeMediaUseCase,
+            DownloadQueueUseCase downloadQueueUseCase,
             ThemeManager themeManager,
             SwingEdtEventBridge eventBridge
     ) {
@@ -57,6 +60,7 @@ public final class MainFrame extends JFrame {
         this.settingsUseCase = Objects.requireNonNull(settingsUseCase, "settingsUseCase must not be null");
         this.binariesUseCase = Objects.requireNonNull(binariesUseCase, "binariesUseCase must not be null");
         this.probeMediaUseCase = Objects.requireNonNull(probeMediaUseCase, "probeMediaUseCase must not be null");
+        this.downloadQueueUseCase = Objects.requireNonNull(downloadQueueUseCase, "downloadQueueUseCase must not be null");
         this.themeManager = Objects.requireNonNull(themeManager, "themeManager must not be null");
         this.eventBridge = Objects.requireNonNull(eventBridge, "eventBridge must not be null");
 
@@ -133,7 +137,12 @@ public final class MainFrame extends JFrame {
         tabs.putClientProperty("JTabbedPane.tabType", "underlined");
         tabs.putClientProperty("JTabbedPane.tabHeight", 38);
 
-        tabs.addTab("Downloader", new DownloaderTabPanel(probeMediaUseCase, settingsUseCase, eventBridge));
+        tabs.addTab("Downloader", new DownloaderTabPanel(
+                probeMediaUseCase,
+                downloadQueueUseCase,
+                settingsUseCase,
+                eventBridge
+        ));
 
         tabs.addTab("History", buildEmptyStatePanel(
                 "No Completed Downloads Yet",

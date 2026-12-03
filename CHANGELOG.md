@@ -19,3 +19,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Managed `yt-dlp` and `ffmpeg` binary manager (`ManagedBinaryAdapter`, OS download strategies, Zip-Slip-safe `ArchiveExtractor`, `BinarySetupDialog`, and live clickable status bar indicator).
 - Media probing and format discovery (`YtDlpCommandBuilder`, `YtDlpJsonParser`, `MediaProbeService`) supporting both single videos and fast flat-probed playlists.
 - Downloader workspace UI (`UrlInputPanel`, `MediaPreviewPanel` with async thumbnail preview & preset/exact format selection, and `PlaylistPickerDialog` with search filter & range picking).
+- Concurrent download queue engine (`DownloadTask` state machine, `DownloadQueueService`, `YtDlpProgressParser`, live cancellation & retry).
+- Live progress queue UI (`DownloadQueuePanel`, `DownloadItemCard` with real-time progress bar, speed, ETA, status badges, retry, cancel, and open-folder).

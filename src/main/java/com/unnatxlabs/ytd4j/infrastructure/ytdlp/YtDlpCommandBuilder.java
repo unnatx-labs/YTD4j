@@ -1,5 +1,10 @@
 package com.unnatxlabs.ytd4j.infrastructure.ytdlp;
 
+import com.unnatxlabs.ytd4j.domain.model.AppSettings;
+import com.unnatxlabs.ytd4j.domain.model.BinariesStatus;
+import com.unnatxlabs.ytd4j.domain.model.DownloadSelection;
+import com.unnatxlabs.ytd4j.domain.model.QualityPreset;
+
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -37,6 +42,52 @@ public final class YtDlpCommandBuilder {
         return builder.url(url).build();
     }
 
+    public static List<String> buildDownloadCommand(
+            DownloadSelection selection,
+            AppSettings settings,
+            BinariesStatus binaries
+    ) {
+        Objects.requireNonNull(selection, "selection must not be null");
+        Objects.requireNonNull(settings, "settings must not be null");
+        Objects.requireNonNull(binaries, "binaries must not be null");
+
+        YtDlpCommandBuilder builder = create(binaries.ytDlp().executablePath())
+                .noPlaylist()
+                .noSimulate()
+                .progress()
+                .newline()
+                .progressTemplate(YtDlpProgressParser.DOWNLOAD_TEMPLATE)
+                .progressTemplate(YtDlpProgressParser.POSTPROCESS_TEMPLATE)
+                .printAfterMoveFilepath(YtDlpProgressParser.FILEPATH_PREFIX)
+                .outputTemplate(selection.outputDirectory(), settings.filenameTemplate())
+                .embedMetadata(settings.embedMetadata());
+
+        if (binaries.ffmpeg().isAvailable()) {
+            builder.ffmpegLocation(binaries.ffmpeg().executablePath());
+        }
+
+        QualityPreset preset = selection.preset();
+        if (selection.usesCustomFormat()) {
+            builder.format(selection.customFormatId());
+            if (!selection.outputContainer().isBlank()) {
+                builder.mergeOutputFormat(selection.outputContainer());
+            }
+            builder.embedThumbnail(settings.embedThumbnail());
+        } else if (preset.isAudioOnly()) {
+            builder.format(preset.ytDlpFormatSelector())
+                    .extractAudio(preset.audioFormat())
+                    .embedThumbnail(settings.embedThumbnail());
+        } else {
+            builder.format(preset.ytDlpFormatSelector());
+            if (!selection.outputContainer().isBlank()) {
+                builder.mergeOutputFormat(selection.outputContainer());
+            }
+            builder.embedThumbnail(settings.embedThumbnail());
+        }
+
+        return builder.url(selection.url()).build();
+    }
+
     public YtDlpCommandBuilder dumpSingleJson() {
         args.add("--dump-single-json");
         return this;
@@ -54,6 +105,21 @@ public final class YtDlpCommandBuilder {
 
     public YtDlpCommandBuilder skipDownload() {
         args.add("--skip-download");
+        return this;
+    }
+
+    public YtDlpCommandBuilder noSimulate() {
+        args.add("--no-simulate");
+        return this;
+    }
+
+    public YtDlpCommandBuilder progress() {
+        args.add("--progress");
+        return this;
+    }
+
+    public YtDlpCommandBuilder newline() {
+        args.add("--newline");
         return this;
     }
 
@@ -120,7 +186,6 @@ public final class YtDlpCommandBuilder {
 
     public YtDlpCommandBuilder progressTemplate(String template) {
         if (template != null && !template.isBlank()) {
-            args.add("--newline");
             args.add("--progress-template");
             args.add(template);
         }

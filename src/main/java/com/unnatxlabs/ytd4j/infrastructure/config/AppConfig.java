@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import com.unnatxlabs.ytd4j.application.port.in.DownloadQueueUseCase;
 import com.unnatxlabs.ytd4j.application.port.in.GetAppMetadataUseCase;
 import com.unnatxlabs.ytd4j.application.port.in.ManageBinariesUseCase;
 import com.unnatxlabs.ytd4j.application.port.in.ManageSettingsUseCase;
@@ -15,6 +16,7 @@ import com.unnatxlabs.ytd4j.application.port.out.MediaEnginePort;
 import com.unnatxlabs.ytd4j.application.port.out.SettingsRepositoryPort;
 import com.unnatxlabs.ytd4j.application.service.AppMetadataService;
 import com.unnatxlabs.ytd4j.application.service.BinarySetupService;
+import com.unnatxlabs.ytd4j.application.service.DownloadQueueService;
 import com.unnatxlabs.ytd4j.application.service.MediaProbeService;
 import com.unnatxlabs.ytd4j.application.service.SettingsService;
 import org.slf4j.Logger;
@@ -95,5 +97,16 @@ public class AppConfig {
             @Qualifier("ioExecutor") ExecutorService ioExecutor
     ) {
         return new MediaProbeService(mediaEngine, binariesUseCase, eventBus, ioExecutor);
+    }
+
+    @Bean(destroyMethod = "cancelAllActive")
+    public DownloadQueueUseCase downloadQueueUseCase(
+            MediaEnginePort mediaEngine,
+            ManageSettingsUseCase settingsUseCase,
+            ManageBinariesUseCase binariesUseCase,
+            EventBusPort eventBus,
+            @Qualifier("ioExecutor") ExecutorService ioExecutor
+    ) {
+        return new DownloadQueueService(mediaEngine, settingsUseCase, binariesUseCase, eventBus, ioExecutor);
     }
 }

@@ -1,23 +1,20 @@
 package com.unnatxlabs.ytd4j.ui.download;
 
+import com.unnatxlabs.ytd4j.application.port.in.DownloadQueueUseCase;
 import com.unnatxlabs.ytd4j.application.port.in.ManageSettingsUseCase;
 import com.unnatxlabs.ytd4j.application.port.in.ProbeMediaUseCase;
 import com.unnatxlabs.ytd4j.domain.event.SettingsUpdatedEvent;
-import com.unnatxlabs.ytd4j.domain.event.StatusMessageEvent;
 import com.unnatxlabs.ytd4j.domain.model.DownloadSelection;
 import com.unnatxlabs.ytd4j.domain.model.MediaProbeResult;
 import com.unnatxlabs.ytd4j.domain.model.PlaylistInfo;
 import com.unnatxlabs.ytd4j.ui.edt.SwingEdtEventBridge;
 import net.miginfocom.swing.MigLayout;
 
-import javax.swing.DefaultListModel;
 import javax.swing.JButton;
 import javax.swing.JLabel;
-import javax.swing.JList;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JProgressBar;
-import javax.swing.JScrollPane;
 import javax.swing.SwingUtilities;
 import java.awt.CardLayout;
 import java.awt.Font;
@@ -26,7 +23,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Main Downloader workspace combining URL probing, Single-Video preview, Playlist picker, and staged queue preview.
+ * Main Downloader workspace combining URL probing, Single-Video preview, Playlist picker, and live Download Queue.
  */
 public final class DownloaderTabPanel extends JPanel {
 
@@ -36,8 +33,8 @@ public final class DownloaderTabPanel extends JPanel {
     private static final String CARD_PLAYLIST = "PLAYLIST";
 
     private final ProbeMediaUseCase probeMediaUseCase;
+    private final DownloadQueueUseCase downloadQueueUseCase;
     private final ManageSettingsUseCase settingsUseCase;
-    private final SwingEdtEventBridge eventBridge;
 
     private final UrlInputPanel urlInputPanel;
     private final CardLayout previewCards;
@@ -47,18 +44,17 @@ public final class DownloaderTabPanel extends JPanel {
     private final JLabel playlistMetaLabel;
     private PlaylistInfo currentPlaylist;
 
-    private final DefaultListModel<String> stagedQueueModel = new DefaultListModel<>();
-    private final JLabel queueHeaderLabel;
-
     public DownloaderTabPanel(
             ProbeMediaUseCase probeMediaUseCase,
+            DownloadQueueUseCase downloadQueueUseCase,
             ManageSettingsUseCase settingsUseCase,
             SwingEdtEventBridge eventBridge
     ) {
         super(new MigLayout("insets 0, fill, wrap 1", "[grow, fill]", "[]4[]12[grow, fill]"));
         this.probeMediaUseCase = Objects.requireNonNull(probeMediaUseCase, "probeMediaUseCase must not be null");
+        this.downloadQueueUseCase = Objects.requireNonNull(downloadQueueUseCase, "downloadQueueUseCase must not be null");
         this.settingsUseCase = Objects.requireNonNull(settingsUseCase, "settingsUseCase must not be null");
-        this.eventBridge = Objects.requireNonNull(eventBridge, "eventBridge must not be null");
+        Objects.requireNonNull(eventBridge, "eventBridge must not be null");
 
         this.urlInputPanel = new UrlInputPanel(this::handleProbeRequest);
 
@@ -67,7 +63,7 @@ public final class DownloaderTabPanel extends JPanel {
 
         this.videoPreviewPanel = new MediaPreviewPanel(
                 settingsUseCase.getSettings().downloadDirectory(),
-                selection -> enqueueSelections(List.of(selection))
+                selection -> downloadQueueUseCase.enqueue(List.of(selection))
         );
 
         this.playlistTitleLabel = new JLabel(" ");
@@ -81,20 +77,11 @@ public final class DownloaderTabPanel extends JPanel {
         previewContainer.add(buildPlaylistSummaryCard(), CARD_PLAYLIST);
         previewCards.show(previewContainer, CARD_EMPTY);
 
-        // Staged queue area (upgraded to full live concurrent engine in Phase 4)
-        this.queueHeaderLabel = new JLabel("Download Queue (0)");
-        this.queueHeaderLabel.setFont(queueHeaderLabel.getFont().deriveFont(Font.BOLD, 14f));
-
-        JList<String> queueList = new JList<>(stagedQueueModel);
-        queueList.setFixedCellHeight(30);
-
-        JPanel queueSection = new JPanel(new MigLayout("insets 0 18 16 18, fill, wrap 1", "[grow, fill]", "[]8[grow, fill]"));
-        queueSection.add(queueHeaderLabel, "growx");
-        queueSection.add(new JScrollPane(queueList), "grow");
+        DownloadQueuePanel queuePanel = new DownloadQueuePanel(downloadQueueUseCase, eventBridge);
 
         add(urlInputPanel, "growx");
         add(previewContainer, "growx");
-        add(queueSection, "grow");
+        add(queuePanel, "grow");
 
         eventBridge.subscribe(SettingsUpdatedEvent.class, event ->
                 videoPreviewPanel.setDefaultOutputDirectory(event.settings().downloadDirectory()));
@@ -158,21 +145,8 @@ public final class DownloaderTabPanel extends JPanel {
         );
         List<DownloadSelection> selections = dialog.showAndCollectSelections();
         if (!selections.isEmpty()) {
-            enqueueSelections(selections);
+            downloadQueueUseCase.enqueue(selections);
         }
-    }
-
-    private void enqueueSelections(List<DownloadSelection> selections) {
-        for (DownloadSelection sel : selections) {
-            String quality = sel.usesCustomFormat() ? "Format " + sel.customFormatId() : sel.preset().displayName();
-            stagedQueueModel.addElement(sel.title() + "   [" + quality + "]  →  " + sel.outputDirectory());
-        }
-        queueHeaderLabel.setText("Download Queue (" + stagedQueueModel.size() + ") — live execution coming in Phase 4");
-        eventBridge.dispatch(StatusMessageEvent.success(
-                selections.size() == 1
-                        ? "Queued: " + selections.getFirst().title()
-                        : "Queued " + selections.size() + " videos from playlist"
-        ));
     }
 
     private static JPanel wrapCard(JPanel inner) {
