@@ -1,11 +1,14 @@
 package com.unnatxlabs.ytd4j.ui.main;
 
 import com.unnatxlabs.ytd4j.application.port.in.GetAppMetadataUseCase;
-import com.unnatxlabs.ytd4j.domain.event.StatusMessageEvent;
+import com.unnatxlabs.ytd4j.application.port.in.ManageBinariesUseCase;
+import com.unnatxlabs.ytd4j.application.port.in.ManageSettingsUseCase;
 import com.unnatxlabs.ytd4j.domain.event.ThemeChangedEvent;
 import com.unnatxlabs.ytd4j.domain.model.AppMetadata;
 import com.unnatxlabs.ytd4j.ui.common.AboutDialog;
 import com.unnatxlabs.ytd4j.ui.edt.SwingEdtEventBridge;
+import com.unnatxlabs.ytd4j.ui.settings.BinarySetupDialog;
+import com.unnatxlabs.ytd4j.ui.settings.SettingsDialog;
 import com.unnatxlabs.ytd4j.ui.theme.ThemeManager;
 import net.miginfocom.swing.MigLayout;
 import org.springframework.context.annotation.Lazy;
@@ -15,7 +18,6 @@ import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JTabbedPane;
 import javax.swing.UIManager;
@@ -33,6 +35,8 @@ import java.util.Objects;
 public final class MainFrame extends JFrame {
 
     private final AppMetadata metadata;
+    private final ManageSettingsUseCase settingsUseCase;
+    private final ManageBinariesUseCase binariesUseCase;
     private final ThemeManager themeManager;
     private final SwingEdtEventBridge eventBridge;
     private final JButton themeToggleButton;
@@ -40,10 +44,14 @@ public final class MainFrame extends JFrame {
 
     public MainFrame(
             GetAppMetadataUseCase metadataUseCase,
+            ManageSettingsUseCase settingsUseCase,
+            ManageBinariesUseCase binariesUseCase,
             ThemeManager themeManager,
             SwingEdtEventBridge eventBridge
     ) {
         this.metadata = Objects.requireNonNull(metadataUseCase, "metadataUseCase must not be null").getAppMetadata();
+        this.settingsUseCase = Objects.requireNonNull(settingsUseCase, "settingsUseCase must not be null");
+        this.binariesUseCase = Objects.requireNonNull(binariesUseCase, "binariesUseCase must not be null");
         this.themeManager = Objects.requireNonNull(themeManager, "themeManager must not be null");
         this.eventBridge = Objects.requireNonNull(eventBridge, "eventBridge must not be null");
 
@@ -61,8 +69,8 @@ public final class MainFrame extends JFrame {
         setJMenuBar(new AppMenuBar(
                 themeManager,
                 eventBridge,
-                this::showPhase2Placeholder,
-                this::showPhase2Placeholder,
+                this::openBinarySetupDialog,
+                this::openSettingsDialog,
                 this::showAboutDialog,
                 this::requestExit
         ));
@@ -70,7 +78,7 @@ public final class MainFrame extends JFrame {
         JPanel root = new JPanel(new MigLayout("insets 0, fill, wrap 1", "[grow, fill]", "[]0[grow, fill]0[]"));
         root.add(buildHeaderPanel(), "growx");
         root.add(buildWorkspaceTabs(), "grow");
-        root.add(new StatusBarPanel(metadata, eventBridge), "growx");
+        root.add(new StatusBarPanel(metadata, eventBridge, this::openBinarySetupDialog), "growx");
 
         setContentPane(root);
         pack();
@@ -82,6 +90,9 @@ public final class MainFrame extends JFrame {
                 requestExit();
             }
         });
+
+        // Probe yt-dlp & ffmpeg asynchronously without blocking startup
+        binariesUseCase.refreshStatusAsync();
     }
 
     public void setOnExitCallback(Runnable onExitCallback) {
@@ -89,7 +100,7 @@ public final class MainFrame extends JFrame {
     }
 
     private JPanel buildHeaderPanel() {
-        JPanel header = new JPanel(new MigLayout("insets 14 18 14 18, fillx", "[grow, fill][]8[]", "[]2[]"));
+        JPanel header = new JPanel(new MigLayout("insets 14 18 14 18, fillx", "[grow, fill][]8[]8[]", "[]2[]"));
         header.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, UIManager.getColor("Component.borderColor")));
 
         JLabel title = new JLabel(metadata.name());
@@ -98,13 +109,17 @@ public final class MainFrame extends JFrame {
         JLabel subtitle = new JLabel("Clean, robust yt-dlp & ffmpeg desktop client by " + metadata.organization());
         subtitle.putClientProperty("FlatLaf.style", "foreground: $Label.disabledForeground");
 
-        JButton binariesButton = new JButton("Binaries & Settings");
-        binariesButton.addActionListener(e -> showPhase2Placeholder());
+        JButton binariesButton = new JButton("Binaries");
+        binariesButton.addActionListener(e -> openBinarySetupDialog());
+
+        JButton settingsButton = new JButton("Settings");
+        settingsButton.addActionListener(e -> openSettingsDialog());
 
         header.add(title, "cell 0 0");
         header.add(subtitle, "cell 0 1");
         header.add(binariesButton, "cell 1 0 1 2, aligny center");
-        header.add(themeToggleButton, "cell 2 0 1 2, aligny center");
+        header.add(settingsButton, "cell 2 0 1 2, aligny center");
+        header.add(themeToggleButton, "cell 3 0 1 2, aligny center");
         return header;
     }
 
@@ -116,7 +131,7 @@ public final class MainFrame extends JFrame {
         tabs.addTab("Downloader", buildEmptyStatePanel(
                 "Ready to Download Videos & Playlists",
                 "Paste a YouTube video or playlist URL to inspect formats, pick quality, and manage concurrent downloads.",
-                "Phase 1 Foundation Active — Phases 2–4 will wire managed yt-dlp/ffmpeg, media probing, and the live download queue."
+                "Managed yt-dlp & ffmpeg setup and Settings are now active — click Binaries above to verify or auto-install engines. Media probing & download queue come next in Phases 3–4."
         ));
 
         tabs.addTab("History", buildEmptyStatePanel(
@@ -131,7 +146,7 @@ public final class MainFrame extends JFrame {
     private JPanel buildEmptyStatePanel(String heading, String description, String footnote) {
         JPanel wrapper = new JPanel(new MigLayout("insets 24, fill", "[grow, center]", "[grow, center]"));
 
-        JPanel card = new JPanel(new MigLayout("insets 32 36 32 36, wrap 1, align center", "[center, 520!]", "[]10[]16[]"));
+        JPanel card = new JPanel(new MigLayout("insets 32 36 32 36, wrap 1, align center", "[center, 540!]", "[]10[]16[]"));
         card.putClientProperty("FlatLaf.style",
                 "arc: 16; background: $Panel.background; border: 1,1,1,1,$Component.borderColor,1,16");
 
@@ -161,14 +176,12 @@ public final class MainFrame extends JFrame {
         new AboutDialog(this, metadata).setVisible(true);
     }
 
-    private void showPhase2Placeholder() {
-        eventBridge.dispatch(StatusMessageEvent.info("Managed yt-dlp/ffmpeg setup & settings coming next in Phase 2"));
-        JOptionPane.showMessageDialog(
-                this,
-                "Managed yt-dlp & ffmpeg auto-download and Settings persistence will be built in Phase 2.",
-                "Coming in Phase 2",
-                JOptionPane.INFORMATION_MESSAGE
-        );
+    private void openBinarySetupDialog() {
+        new BinarySetupDialog(this, binariesUseCase, eventBridge).setVisible(true);
+    }
+
+    private void openSettingsDialog() {
+        new SettingsDialog(this, settingsUseCase, binariesUseCase, this::openBinarySetupDialog).setVisible(true);
     }
 
     private void requestExit() {

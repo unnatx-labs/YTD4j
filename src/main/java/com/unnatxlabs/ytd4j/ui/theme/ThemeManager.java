@@ -4,7 +4,7 @@ import com.formdev.flatlaf.FlatDarkLaf;
 import com.formdev.flatlaf.FlatLaf;
 import com.formdev.flatlaf.FlatLightLaf;
 import com.formdev.flatlaf.extras.FlatAnimatedLafChange;
-import com.unnatxlabs.ytd4j.domain.event.StatusMessageEvent;
+import com.unnatxlabs.ytd4j.application.port.in.ManageSettingsUseCase;
 import com.unnatxlabs.ytd4j.domain.event.ThemeChangedEvent;
 import com.unnatxlabs.ytd4j.domain.model.AppTheme;
 import com.unnatxlabs.ytd4j.ui.edt.SwingEdtEventBridge;
@@ -18,18 +18,22 @@ import java.awt.Insets;
 import java.util.Objects;
 
 /**
- * Manages FlatLaf initialization, global UI polish defaults, and animated Light/Dark/System switching.
+ * Manages FlatLaf initialization, global UI polish defaults, and persisted Light/Dark/System switching.
  */
 @Component
 public final class ThemeManager {
 
     private static final Logger log = LoggerFactory.getLogger(ThemeManager.class);
 
-    private final SwingEdtEventBridge eventBridge;
-    private volatile AppTheme currentTheme = AppTheme.DARK;
+    private final ManageSettingsUseCase settingsUseCase;
+    private volatile AppTheme appliedTheme;
 
-    public ThemeManager(SwingEdtEventBridge eventBridge) {
-        this.eventBridge = Objects.requireNonNull(eventBridge, "eventBridge must not be null");
+    public ThemeManager(ManageSettingsUseCase settingsUseCase, SwingEdtEventBridge eventBridge) {
+        this.settingsUseCase = Objects.requireNonNull(settingsUseCase, "settingsUseCase must not be null");
+        Objects.requireNonNull(eventBridge, "eventBridge must not be null");
+        this.appliedTheme = settingsUseCase.getSettings().theme();
+
+        eventBridge.subscribe(ThemeChangedEvent.class, event -> applyLookAndFeelOnEdt(event.theme()));
     }
 
     /**
@@ -41,31 +45,13 @@ public final class ThemeManager {
     }
 
     public AppTheme currentTheme() {
-        return currentTheme;
+        return appliedTheme;
     }
 
     public void applyTheme(AppTheme theme) {
         Objects.requireNonNull(theme, "theme must not be null");
-        Runnable task = () -> {
-            if (currentTheme == theme) {
-                return;
-            }
-            FlatAnimatedLafChange.showSnapshot();
-            installTheme(theme);
-            FlatLaf.updateUI();
-            FlatAnimatedLafChange.hideSnapshotWithAnimation();
-
-            currentTheme = theme;
-            log.info("Switched application theme to {}", theme);
-            eventBridge.dispatch(ThemeChangedEvent.of(theme));
-            eventBridge.dispatch(StatusMessageEvent.info("Theme switched to " + theme.displayName()));
-        };
-
-        if (SwingUtilities.isEventDispatchThread()) {
-            task.run();
-        } else {
-            SwingUtilities.invokeLater(task);
-        }
+        applyLookAndFeelOnEdt(theme);
+        settingsUseCase.updateTheme(theme);
     }
 
     public void toggleLightDark() {
@@ -75,6 +61,34 @@ public final class ThemeManager {
 
     public boolean isDarkActive() {
         return FlatLaf.isLafDark();
+    }
+
+    private void applyLookAndFeelOnEdt(AppTheme theme) {
+        Runnable task = () -> {
+            if (appliedTheme == theme && isMatchingLafInstalled(theme)) {
+                return;
+            }
+            FlatAnimatedLafChange.showSnapshot();
+            installTheme(theme);
+            FlatLaf.updateUI();
+            FlatAnimatedLafChange.hideSnapshotWithAnimation();
+
+            appliedTheme = theme;
+            log.info("Applied FlatLaf theme: {}", theme);
+        };
+
+        if (SwingUtilities.isEventDispatchThread()) {
+            task.run();
+        } else {
+            SwingUtilities.invokeLater(task);
+        }
+    }
+
+    private static boolean isMatchingLafInstalled(AppTheme theme) {
+        return switch (theme) {
+            case LIGHT -> !FlatLaf.isLafDark();
+            case DARK, SYSTEM -> FlatLaf.isLafDark();
+        };
     }
 
     private static void configureFlatLafDefaults() {

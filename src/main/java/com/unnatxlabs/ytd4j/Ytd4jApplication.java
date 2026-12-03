@@ -1,5 +1,6 @@
 package com.unnatxlabs.ytd4j;
 
+import com.unnatxlabs.ytd4j.application.port.in.ManageSettingsUseCase;
 import com.unnatxlabs.ytd4j.domain.model.AppTheme;
 import com.unnatxlabs.ytd4j.infrastructure.config.AppConfig;
 import com.unnatxlabs.ytd4j.infrastructure.config.AppPaths;
@@ -13,7 +14,7 @@ import javax.swing.SwingUtilities;
 
 /**
  * Desktop entry point for YTD4j.
- * Configures OS-specific log paths and FlatLaf before booting Spring Context and launching MainFrame on the EDT.
+ * Configures OS-specific log paths and FlatLaf using persisted theme settings before launching MainFrame on the EDT.
  */
 public final class Ytd4jApplication {
 
@@ -29,15 +30,17 @@ public final class Ytd4jApplication {
         AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext(AppConfig.class);
         context.registerShutdownHook();
 
+        AppTheme savedTheme = context.getBean(ManageSettingsUseCase.class).getSettings().theme();
+
         SwingUtilities.invokeLater(() -> {
-            ThemeManager.initializeLookAndFeel(AppTheme.DARK);
+            ThemeManager.initializeLookAndFeel(savedTheme);
             MainFrame mainFrame = context.getBean(MainFrame.class);
             mainFrame.setOnExitCallback(() -> {
                 log.info("Shutting down YTD4j...");
                 context.close();
             });
             mainFrame.setVisible(true);
-            log.info("YTD4j UI launched successfully");
+            log.info("YTD4j UI launched successfully (theme={})", savedTheme);
         });
     }
 

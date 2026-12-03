@@ -5,15 +5,24 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.unnatxlabs.ytd4j.application.port.in.GetAppMetadataUseCase;
+import com.unnatxlabs.ytd4j.application.port.in.ManageBinariesUseCase;
+import com.unnatxlabs.ytd4j.application.port.in.ManageSettingsUseCase;
 import com.unnatxlabs.ytd4j.application.port.out.AppMetadataPort;
+import com.unnatxlabs.ytd4j.application.port.out.BinaryManagerPort;
+import com.unnatxlabs.ytd4j.application.port.out.EventBusPort;
+import com.unnatxlabs.ytd4j.application.port.out.SettingsRepositoryPort;
 import com.unnatxlabs.ytd4j.application.service.AppMetadataService;
+import com.unnatxlabs.ytd4j.application.service.BinarySetupService;
+import com.unnatxlabs.ytd4j.application.service.SettingsService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 
 import java.io.IOException;
+import java.util.concurrent.ExecutorService;
 
 /**
  * Root Spring configuration wiring pure application services to infrastructure adapters and UI components.
@@ -55,5 +64,23 @@ public class AppConfig {
     @Bean
     public GetAppMetadataUseCase getAppMetadataUseCase(AppMetadataPort metadataPort) {
         return new AppMetadataService(metadataPort);
+    }
+
+    @Bean
+    public ManageSettingsUseCase manageSettingsUseCase(
+            SettingsRepositoryPort settingsRepository,
+            EventBusPort eventBus
+    ) {
+        return new SettingsService(settingsRepository, eventBus);
+    }
+
+    @Bean
+    public ManageBinariesUseCase manageBinariesUseCase(
+            BinaryManagerPort binaryManager,
+            ManageSettingsUseCase settingsUseCase,
+            EventBusPort eventBus,
+            @Qualifier("ioExecutor") ExecutorService ioExecutor
+    ) {
+        return new BinarySetupService(binaryManager, settingsUseCase, eventBus, ioExecutor);
     }
 }
