@@ -7,12 +7,15 @@ import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.unnatxlabs.ytd4j.application.port.in.GetAppMetadataUseCase;
 import com.unnatxlabs.ytd4j.application.port.in.ManageBinariesUseCase;
 import com.unnatxlabs.ytd4j.application.port.in.ManageSettingsUseCase;
+import com.unnatxlabs.ytd4j.application.port.in.ProbeMediaUseCase;
 import com.unnatxlabs.ytd4j.application.port.out.AppMetadataPort;
 import com.unnatxlabs.ytd4j.application.port.out.BinaryManagerPort;
 import com.unnatxlabs.ytd4j.application.port.out.EventBusPort;
+import com.unnatxlabs.ytd4j.application.port.out.MediaEnginePort;
 import com.unnatxlabs.ytd4j.application.port.out.SettingsRepositoryPort;
 import com.unnatxlabs.ytd4j.application.service.AppMetadataService;
 import com.unnatxlabs.ytd4j.application.service.BinarySetupService;
+import com.unnatxlabs.ytd4j.application.service.MediaProbeService;
 import com.unnatxlabs.ytd4j.application.service.SettingsService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -82,5 +85,15 @@ public class AppConfig {
             @Qualifier("ioExecutor") ExecutorService ioExecutor
     ) {
         return new BinarySetupService(binaryManager, settingsUseCase, eventBus, ioExecutor);
+    }
+
+    @Bean
+    public ProbeMediaUseCase probeMediaUseCase(
+            MediaEnginePort mediaEngine,
+            ManageBinariesUseCase binariesUseCase,
+            EventBusPort eventBus,
+            @Qualifier("ioExecutor") ExecutorService ioExecutor
+    ) {
+        return new MediaProbeService(mediaEngine, binariesUseCase, eventBus, ioExecutor);
     }
 }

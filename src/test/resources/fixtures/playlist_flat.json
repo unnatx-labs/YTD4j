@@ -1,0 +1,38 @@
+{
+  "_type": "playlist",
+  "id": "PLunnatx123",
+  "title": "Java Desktop Mastery Series",
+  "uploader": "unnatx-labs",
+  "webpage_url": "https://www.youtube.com/playlist?list=PLunnatx123",
+  "entries": [
+    {
+      "id": "vid001",
+      "title": "Episode 1: Hexagonal Architecture",
+      "url": "https://www.youtube.com/watch?v=vid001",
+      "uploader": "unnatx-labs",
+      "duration": 615
+    },
+    {
+      "id": "vid002",
+      "title": "[Deleted video]",
+      "url": "https://www.youtube.com/watch?v=vid002"
+    },
+    null,
+    {
+      "id": "vid003",
+      "title": "Episode 2: FlatLaf & MigLayout",
+      "url": "vid003",
+      "duration": 1820,
+      "thumbnails": [
+        { "url": "https://i.ytimg.com/vi/vid003/hqdefault.jpg" }
+      ]
+    },
+    {
+      "id": "vid004",
+      "title": "Episode 3: Packaging with jpackage",
+      "webpage_url": "https://www.youtube.com/watch?v=vid004",
+      "channel": "unnatx-labs",
+      "duration": 945
+    }
+  ]
+}

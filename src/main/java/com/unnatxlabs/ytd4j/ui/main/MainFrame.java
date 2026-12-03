@@ -3,9 +3,11 @@ package com.unnatxlabs.ytd4j.ui.main;
 import com.unnatxlabs.ytd4j.application.port.in.GetAppMetadataUseCase;
 import com.unnatxlabs.ytd4j.application.port.in.ManageBinariesUseCase;
 import com.unnatxlabs.ytd4j.application.port.in.ManageSettingsUseCase;
+import com.unnatxlabs.ytd4j.application.port.in.ProbeMediaUseCase;
 import com.unnatxlabs.ytd4j.domain.event.ThemeChangedEvent;
 import com.unnatxlabs.ytd4j.domain.model.AppMetadata;
 import com.unnatxlabs.ytd4j.ui.common.AboutDialog;
+import com.unnatxlabs.ytd4j.ui.download.DownloaderTabPanel;
 import com.unnatxlabs.ytd4j.ui.edt.SwingEdtEventBridge;
 import com.unnatxlabs.ytd4j.ui.settings.BinarySetupDialog;
 import com.unnatxlabs.ytd4j.ui.settings.SettingsDialog;
@@ -37,6 +39,7 @@ public final class MainFrame extends JFrame {
     private final AppMetadata metadata;
     private final ManageSettingsUseCase settingsUseCase;
     private final ManageBinariesUseCase binariesUseCase;
+    private final ProbeMediaUseCase probeMediaUseCase;
     private final ThemeManager themeManager;
     private final SwingEdtEventBridge eventBridge;
     private final JButton themeToggleButton;
@@ -46,19 +49,21 @@ public final class MainFrame extends JFrame {
             GetAppMetadataUseCase metadataUseCase,
             ManageSettingsUseCase settingsUseCase,
             ManageBinariesUseCase binariesUseCase,
+            ProbeMediaUseCase probeMediaUseCase,
             ThemeManager themeManager,
             SwingEdtEventBridge eventBridge
     ) {
         this.metadata = Objects.requireNonNull(metadataUseCase, "metadataUseCase must not be null").getAppMetadata();
         this.settingsUseCase = Objects.requireNonNull(settingsUseCase, "settingsUseCase must not be null");
         this.binariesUseCase = Objects.requireNonNull(binariesUseCase, "binariesUseCase must not be null");
+        this.probeMediaUseCase = Objects.requireNonNull(probeMediaUseCase, "probeMediaUseCase must not be null");
         this.themeManager = Objects.requireNonNull(themeManager, "themeManager must not be null");
         this.eventBridge = Objects.requireNonNull(eventBridge, "eventBridge must not be null");
 
         setTitle(metadata.name() + " — YouTube Video & Playlist Downloader");
         setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
-        setMinimumSize(new Dimension(900, 620));
-        setPreferredSize(new Dimension(1060, 720));
+        setMinimumSize(new Dimension(920, 660));
+        setPreferredSize(new Dimension(1080, 760));
 
         this.themeToggleButton = new JButton();
         updateThemeButtonText();
@@ -128,11 +133,7 @@ public final class MainFrame extends JFrame {
         tabs.putClientProperty("JTabbedPane.tabType", "underlined");
         tabs.putClientProperty("JTabbedPane.tabHeight", 38);
 
-        tabs.addTab("Downloader", buildEmptyStatePanel(
-                "Ready to Download Videos & Playlists",
-                "Paste a YouTube video or playlist URL to inspect formats, pick quality, and manage concurrent downloads.",
-                "Managed yt-dlp & ffmpeg setup and Settings are now active — click Binaries above to verify or auto-install engines. Media probing & download queue come next in Phases 3–4."
-        ));
+        tabs.addTab("Downloader", new DownloaderTabPanel(probeMediaUseCase, settingsUseCase, eventBridge));
 
         tabs.addTab("History", buildEmptyStatePanel(
                 "No Completed Downloads Yet",

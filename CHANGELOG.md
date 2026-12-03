@@ -17,3 +17,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Robust cross-platform `ProcessExecutor` with concurrent virtual-thread output streaming, timeouts, and descendant tree cleanup.
 - Atomic JSON settings persistence (`JsonSettingsRepository`, `SettingsService`, `SettingsDialog`).
 - Managed `yt-dlp` and `ffmpeg` binary manager (`ManagedBinaryAdapter`, OS download strategies, Zip-Slip-safe `ArchiveExtractor`, `BinarySetupDialog`, and live clickable status bar indicator).
+- Media probing and format discovery (`YtDlpCommandBuilder`, `YtDlpJsonParser`, `MediaProbeService`) supporting both single videos and fast flat-probed playlists.
+- Downloader workspace UI (`UrlInputPanel`, `MediaPreviewPanel` with async thumbnail preview & preset/exact format selection, and `PlaylistPickerDialog` with search filter & range picking).
