@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="packaging/icons/ytd4j.png" alt="YTD4j Logo" width="96" height="96">
+  <img src="https://raw.githubusercontent.com/unnatx-labs/YTD4j/main/packaging/icons/ytd4j.png" alt="YTD4j Logo" width="96" height="96">
 </p>
 
 <h1 align="center">YTD4j</h1>
