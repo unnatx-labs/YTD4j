@@ -17,8 +17,8 @@ hs_err_pid*
 replay_pid*
 
 # Packaging / Installers
-dist/
-build/
+/dist/
+/build/
 *.msi
 *.exe
 *.dmg
@@ -31,7 +31,7 @@ build/
 *.iml
 *.ipr
 *.iws
-out/
+/out/
 .classpath
 .project
 .settings/
