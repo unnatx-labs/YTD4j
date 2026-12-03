@@ -8,6 +8,7 @@ import com.unnatxlabs.ytd4j.application.port.in.ManageSettingsUseCase;
 import com.unnatxlabs.ytd4j.application.port.in.ProbeMediaUseCase;
 import com.unnatxlabs.ytd4j.domain.event.ThemeChangedEvent;
 import com.unnatxlabs.ytd4j.domain.model.AppMetadata;
+import com.unnatxlabs.ytd4j.domain.model.DownloadStatus;
 import com.unnatxlabs.ytd4j.ui.common.AboutDialog;
 import com.unnatxlabs.ytd4j.ui.common.AppIcons;
 import com.unnatxlabs.ytd4j.ui.download.DownloaderTabPanel;
@@ -26,6 +27,7 @@ import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JTabbedPane;
 import javax.swing.KeyStroke;
@@ -229,6 +231,24 @@ public final class MainFrame extends JFrame {
     }
 
     private void requestExit() {
+        long activeCount = downloadQueueUseCase.getTasks().stream()
+                .filter(task -> task.status() == DownloadStatus.DOWNLOADING
+                        || task.status() == DownloadStatus.POST_PROCESSING
+                        || task.status() == DownloadStatus.QUEUED)
+                .count();
+        if (activeCount > 0) {
+            int choice = JOptionPane.showConfirmDialog(
+                    this,
+                    activeCount + " download(s) are still queued or in progress.\n"
+                            + "Exit YTD4j and cancel active downloads?",
+                    "Confirm Exit",
+                    JOptionPane.YES_NO_OPTION,
+                    JOptionPane.WARNING_MESSAGE
+            );
+            if (choice != JOptionPane.YES_OPTION) {
+                return;
+            }
+        }
         dispose();
         onExitCallback.run();
     }

@@ -1,0 +1,18 @@
+# Default text normalization
+* text=auto eol=lf
+
+# Shell scripts must always use LF so macOS/Linux CI and checkouts execute cleanly
+*.sh text eol=lf
+
+# Windows scripts use CRLF
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary assets
+*.png binary
+*.ico binary
+*.icns binary
+*.jpg binary
+*.jar binary
+*.zip binary

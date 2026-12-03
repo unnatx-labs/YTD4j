@@ -25,6 +25,8 @@ public final class Ytd4jApplication {
         configureSystemProperties();
 
         Logger log = LoggerFactory.getLogger(Ytd4jApplication.class);
+        Thread.setDefaultUncaughtExceptionHandler((thread, ex) ->
+                log.error("Uncaught exception on thread '{}'", thread.getName(), ex));
         log.info("Starting YTD4j...");
 
         AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext(AppConfig.class);

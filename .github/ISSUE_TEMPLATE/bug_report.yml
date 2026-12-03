@@ -1,0 +1,50 @@
+name: Bug Report
+description: Report a crash, download failure, or UI defect in YTD4j
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve **YTD4j**! Please share enough detail so we can reproduce the issue quickly.
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating System
+      options:
+        - Windows (x64)
+        - macOS (Apple Silicon / arm64)
+        - macOS (Intel / x64)
+        - Linux (DEB / Portable)
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: YTD4j Version
+      placeholder: e.g. v0.1.0
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the issue and what you expected to happen instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Paste URL ...
+        2. Select quality preset ...
+        3. Click Download ...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant Logs (Optional)
+      description: Paste relevant lines from your YTD4j log directory (remove any personal paths if needed).
+      render: text
