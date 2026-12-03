@@ -24,3 +24,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Persisted download history (`JsonHistoryRepository`, `HistoryService`, searchable `HistoryPanel` with open file, open folder, copy URL, re-download, and clear actions).
 - Subtitle download/embedding (`--write-subs`, `--write-auto-subs`, `--sub-langs`, `--embed-subs`) and download speed rate limiting (`--limit-rate`) in `SettingsDialog` and `YtDlpCommandBuilder`.
 - Custom vector SVG icons (`AppIcons` via `FlatSVGIcon`), drag-and-drop URL support, missing-binaries setup banner, and global keyboard shortcuts (`Ctrl/Cmd+L`, `Ctrl/Cmd+Shift+V`, `Ctrl/Cmd+1`, `Ctrl/Cmd+2`).
+- Native self-contained packaging via `jlink` + `jpackage` (`packaging/package-windows.ps1`, `packaging/package-macos.sh`, `packaging/package-linux.sh`, shared `packaging/jlink-modules.txt`, and native `.ico`/`.icns`/`.png` icons via `packaging/GenerateIcons.java`).
+- Tag-triggered multi-OS GitHub Actions release pipeline (`.github/workflows/release.yml`) building Windows (`.msi` + portable `.zip`), macOS (`.dmg`), and Linux (`.deb` + portable `.tar.gz`) installers with `SHA256SUMS.txt`.
