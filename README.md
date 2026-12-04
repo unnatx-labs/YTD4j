@@ -159,6 +159,14 @@ See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), and [CHANGEL
 
 ---
 
+## Disclaimer
+
+YTD4j is an independent, open-source project built by **unnatx-labs** for **educational and learning purposes** (demonstrating clean Java 21 desktop architecture, Hexagonal Architecture, Swing UI engineering, and cross-platform native packaging).
+
+YTD4j is a graphical front-end wrapper around [`yt-dlp`](https://github.com/yt-dlp/yt-dlp) and [`ffmpeg`](https://ffmpeg.org/) and is not affiliated with YouTube or Google. Please use this tool responsibly and only download media that you own, have explicit permission to download, or that is available under a permissive license (such as Creative Commons or public domain), in compliance with applicable laws and the terms of service of the source platform.
+
+---
+
 ## License
 
 Licensed under the [MIT License](LICENSE) © 2026 [unnatx-labs](https://github.com/unnatx-labs).
