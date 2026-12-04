@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
-  <id>com.unnatxlabs.ytd4j</id>
+  <id>io.github.unnatx_labs.YTD4j</id>
   <name>YTD4j</name>
   <summary>Clean desktop wrapper for yt-dlp and ffmpeg</summary>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT</project_license>
 
-  <developer id="com.unnatxlabs">
+  <developer id="io.github.unnatx_labs">
     <name>unnatx-labs</name>
   </developer>
 
@@ -24,7 +24,7 @@
     </ul>
   </description>
 
-  <launchable type="desktop-id">com.unnatxlabs.ytd4j.desktop</launchable>
+  <launchable type="desktop-id">io.github.unnatx_labs.YTD4j.desktop</launchable>
 
   <url type="homepage">https://github.com/unnatx-labs/YTD4j</url>
   <url type="bugtracker">https://github.com/unnatx-labs/YTD4j/issues</url>

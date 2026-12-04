@@ -1,4 +1,4 @@
-app-id: com.unnatxlabs.ytd4j
+app-id: io.github.unnatx_labs.YTD4j
 runtime: org.freedesktop.Platform
 runtime-version: '24.08'
 sdk: org.freedesktop.Sdk
@@ -16,11 +16,11 @@ modules:
     buildsystem: simple
     build-commands:
       - mkdir -p /app/ytd4j /app/bin
-      - cp -a . /app/ytd4j/
+      - cp -a bin lib /app/ytd4j/
       - ln -s /app/ytd4j/bin/YTD4j /app/bin/ytd4j
-      - install -Dm644 /app/ytd4j/lib/YTD4j.png /app/share/icons/hicolor/256x256/apps/com.unnatxlabs.ytd4j.png
-      - install -Dm644 com.unnatxlabs.ytd4j.desktop /app/share/applications/com.unnatxlabs.ytd4j.desktop
-      - install -Dm644 com.unnatxlabs.ytd4j.metainfo.xml /app/share/metainfo/com.unnatxlabs.ytd4j.metainfo.xml
+      - install -Dm644 /app/ytd4j/lib/YTD4j.png /app/share/icons/hicolor/256x256/apps/io.github.unnatx_labs.YTD4j.png
+      - install -Dm644 io.github.unnatx_labs.YTD4j.desktop /app/share/applications/io.github.unnatx_labs.YTD4j.desktop
+      - install -Dm644 io.github.unnatx_labs.YTD4j.metainfo.xml /app/share/metainfo/io.github.unnatx_labs.YTD4j.metainfo.xml
     sources:
       - type: archive
         url: https://github.com/unnatx-labs/YTD4j/releases/download/v0.1.0/YTD4j-0.1.0-linux-x64-portable.tar.gz
@@ -28,6 +28,6 @@ modules:
         only-arches:
           - x86_64
       - type: file
-        path: com.unnatxlabs.ytd4j.desktop
+        path: io.github.unnatx_labs.YTD4j.desktop
       - type: file
-        path: com.unnatxlabs.ytd4j.metainfo.xml
+        path: io.github.unnatx_labs.YTD4j.metainfo.xml

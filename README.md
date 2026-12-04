@@ -61,6 +61,13 @@ Download the latest native package from the [**GitHub Releases**](https://github
   > ```
 
 ### Linux (`x64`)
+- **Flatpak (Any Linux Distro)**:
+  ```bash
+  flatpak remote-add --if-not-exists --user flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+  flatpak remote-add --if-not-exists --user unnatx-labs https://unnatx-labs.github.io/flatpak-repo/unnatx-labs.flatpakrepo
+  flatpak install --user unnatx-labs io.github.unnatx_labs.YTD4j
+  flatpak run io.github.unnatx_labs.YTD4j
+  ```
 - **APT Repository (Ubuntu / Debian / Linux Mint)**:
   ```bash
   echo "deb [arch=amd64 trusted=yes] https://unnatx-labs.github.io/apt-repo stable main" | sudo tee /etc/apt/sources.list.d/unnatx-labs.list
@@ -76,7 +83,7 @@ Download the latest native package from the [**GitHub Releases**](https://github
   tar -xzf YTD4j-<version>-linux-x64-portable.tar.gz
   ./YTD4j/bin/YTD4j
   ```
-- **Flatpak / Arch AUR / Winget**: Ready-to-build manifests are included in [`packaging/`](packaging/DISTRIBUTION.md).
+- **Arch AUR / Winget**: Ready-to-submit manifests are included in [`packaging/`](packaging/DISTRIBUTION.md).
 
 ### Verify Downloads (SHA-256)
 Every release includes a `SHA256SUMS.txt` file:

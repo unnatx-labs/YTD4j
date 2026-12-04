@@ -8,6 +8,7 @@ This directory contains manifests and packaging metadata for distributing **YTD4
 | --- | --- | --- | --- |
 | **Windows** | Scoop | [`unnatx-labs/scoop-bucket`](https://github.com/unnatx-labs/scoop-bucket) | `scoop bucket add unnatx-labs https://github.com/unnatx-labs/scoop-bucket && scoop install unnatx-labs/ytd4j` |
 | **macOS** | Homebrew Cask | [`unnatx-labs/homebrew-tap`](https://github.com/unnatx-labs/homebrew-tap) | `brew tap unnatx-labs/tap && brew install --cask ytd4j` |
+| **Linux (Any Distro)** | Flatpak | [`unnatx-labs/flatpak-repo`](https://github.com/unnatx-labs/flatpak-repo) | `flatpak remote-add --if-not-exists --user unnatx-labs https://unnatx-labs.github.io/flatpak-repo/unnatx-labs.flatpakrepo && flatpak install --user unnatx-labs io.github.unnatx_labs.YTD4j` |
 | **Linux (Ubuntu/Debian)** | APT | [`unnatx-labs/apt-repo`](https://github.com/unnatx-labs/apt-repo) | `echo "deb [arch=amd64 trusted=yes] https://unnatx-labs.github.io/apt-repo stable main" \| sudo tee /etc/apt/sources.list.d/unnatx-labs.list && sudo apt update && sudo apt install ytd4j` |
 
 ---
@@ -39,15 +40,8 @@ Once pushed, Arch / Manjaro / EndeavourOS users can install with:
 yay -S ytd4j-bin
 ```
 
-### 3. Linux Flatpak (`packaging/flatpak/`)
-Build and install locally on any Linux machine with `flatpak-builder`:
-```bash
-cd packaging/flatpak
-flatpak-builder --user --install --force-clean build-dir com.unnatxlabs.ytd4j.yml
-flatpak run com.unnatxlabs.ytd4j
-```
-
-To submit to **Flathub**:
+### 3. Official Flathub (`packaging/flatpak/`)
+YTD4j is already installable via the live [`unnatx-labs/flatpak-repo`](https://github.com/unnatx-labs/flatpak-repo). To also publish on **Flathub**:
 1. Fork [`flathub/flathub`](https://github.com/flathub/flathub) and branch from `new-pr`.
-2. Add `com.unnatxlabs.ytd4j.yml`, `com.unnatxlabs.ytd4j.desktop`, and `com.unnatxlabs.ytd4j.metainfo.xml` (and add a screenshot URL to `<screenshots>` in the metainfo XML, as required by Flathub review).
+2. Add `io.github.unnatx_labs.YTD4j.yml`, `io.github.unnatx_labs.YTD4j.desktop`, and `io.github.unnatx_labs.YTD4j.metainfo.xml` (and add a screenshot URL under `<screenshots>` in the metainfo XML, as required by Flathub review).
 3. Open a pull request against `flathub/flathub` (`new-pr`).
