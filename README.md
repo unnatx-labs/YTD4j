@@ -17,6 +17,12 @@
 
 ---
 
+## Demo
+
+https://github.com/user-attachments/assets/894a6f70-5a88-4db6-9b83-0cc8e5f9bb4a
+
+---
+
 ## Features
 
 - **Single Videos & Full Playlists** — Fast flat-playlist probing with search filtering, checkboxes, and range selection (`1-10, 15`).
