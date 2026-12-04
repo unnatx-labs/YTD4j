@@ -19,7 +19,7 @@
 
 ## Demo
 
-https://github.com/user-attachments/assets/894a6f70-5a88-4db6-9b83-0cc8e5f9bb4a
+https://github.com/user-attachments/assets/de4be69c-4118-4342-8510-4f779162b750
 
 ---
 
