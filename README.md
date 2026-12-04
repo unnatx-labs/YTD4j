@@ -40,6 +40,11 @@ https://github.com/user-attachments/assets/de4be69c-4118-4342-8510-4f779162b750
 Download the latest native package from the [**GitHub Releases**](https://github.com/unnatx-labs/YTD4j/releases) page. **Java is bundled inside every package** — no separate JDK installation is required.
 
 ### Windows (`x64`)
+- **Scoop**:
+  ```powershell
+  scoop bucket add unnatx-labs https://github.com/unnatx-labs/scoop-bucket
+  scoop install unnatx-labs/ytd4j
+  ```
 - **Installer**: Download `YTD4j-<version>-windows-x64.msi` and run the wizard (creates Start Menu & optional Desktop shortcuts, supports clean in-place upgrades).
 - **Portable**: Download `YTD4j-<version>-windows-x64-portable.zip`, extract anywhere, and run `YTD4j.exe`.
 
