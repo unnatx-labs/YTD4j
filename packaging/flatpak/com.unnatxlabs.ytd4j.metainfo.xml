@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.unnatxlabs.ytd4j</id>
+  <name>YTD4j</name>
+  <summary>Clean desktop wrapper for yt-dlp and ffmpeg</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+
+  <developer id="com.unnatxlabs">
+    <name>unnatx-labs</name>
+  </developer>
+
+  <description>
+    <p>
+      YTD4j is a clean, cross-platform desktop application wrapping yt-dlp and ffmpeg behind
+      an intuitive Swing UI built with Java 21, FlatLaf, MigLayout, and Spring Context.
+    </p>
+    <ul>
+      <li>Probe single videos and full playlists with search and range selection</li>
+      <li>Choose quality presets (4K, 1440p, 1080p, 720p, audio-only) or exact stream formats</li>
+      <li>Concurrent download queue with live progress, speed, ETA, cancel, and retry</li>
+      <li>Subtitle embedding, metadata/thumbnail embedding, and download speed rate limiting</li>
+      <li>Searchable download history and one-click managed yt-dlp and ffmpeg updates</li>
+    </ul>
+  </description>
+
+  <launchable type="desktop-id">com.unnatxlabs.ytd4j.desktop</launchable>
+
+  <url type="homepage">https://github.com/unnatx-labs/YTD4j</url>
+  <url type="bugtracker">https://github.com/unnatx-labs/YTD4j/issues</url>
+  <url type="vcs-browser">https://github.com/unnatx-labs/YTD4j</url>
+
+  <categories>
+    <category>AudioVideo</category>
+    <category>Network</category>
+  </categories>
+
+  <content_rating type="oars-1.1" />
+
+  <releases>
+    <release version="0.1.0" date="2026-12-03">
+      <url type="details">https://github.com/unnatx-labs/YTD4j/releases/tag/v0.1.0</url>
+      <description>
+        <p>Initial release of YTD4j with video/playlist probing, concurrent downloads, history, subtitles, rate limiting, and managed binaries.</p>
+      </description>
+    </release>
+  </releases>
+</component>

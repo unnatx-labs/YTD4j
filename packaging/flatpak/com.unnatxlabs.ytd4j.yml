@@ -1,0 +1,33 @@
+app-id: com.unnatxlabs.ytd4j
+runtime: org.freedesktop.Platform
+runtime-version: '24.08'
+sdk: org.freedesktop.Sdk
+command: ytd4j
+finish-args:
+  - --share=ipc
+  - --socket=x11
+  - --socket=wayland
+  - --share=network
+  - --filesystem=xdg-download
+  - --device=dri
+
+modules:
+  - name: ytd4j
+    buildsystem: simple
+    build-commands:
+      - mkdir -p /app/ytd4j /app/bin
+      - cp -a . /app/ytd4j/
+      - ln -s /app/ytd4j/bin/YTD4j /app/bin/ytd4j
+      - install -Dm644 /app/ytd4j/lib/YTD4j.png /app/share/icons/hicolor/256x256/apps/com.unnatxlabs.ytd4j.png
+      - install -Dm644 com.unnatxlabs.ytd4j.desktop /app/share/applications/com.unnatxlabs.ytd4j.desktop
+      - install -Dm644 com.unnatxlabs.ytd4j.metainfo.xml /app/share/metainfo/com.unnatxlabs.ytd4j.metainfo.xml
+    sources:
+      - type: archive
+        url: https://github.com/unnatx-labs/YTD4j/releases/download/v0.1.0/YTD4j-0.1.0-linux-x64-portable.tar.gz
+        sha256: a7d277a1464733b83b4dbd0cb8dee32fa9b5567158e839d376459fc3e6157a36
+        only-arches:
+          - x86_64
+      - type: file
+        path: com.unnatxlabs.ytd4j.desktop
+      - type: file
+        path: com.unnatxlabs.ytd4j.metainfo.xml

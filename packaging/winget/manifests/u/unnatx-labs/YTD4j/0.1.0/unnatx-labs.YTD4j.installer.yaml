@@ -1,0 +1,23 @@
+# Created using YTD4j packaging scripts
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.9.0.schema.json
+
+PackageIdentifier: unnatx-labs.YTD4j
+PackageVersion: 0.1.0
+InstallerLocale: en-US
+InstallerType: msi
+Scope: user
+UpgradeBehavior: install
+ReleaseDate: 2026-12-03
+AppsAndFeaturesEntries:
+  - DisplayName: YTD4j
+    Publisher: unnatx-labs
+    DisplayVersion: 0.1.0
+    ProductCode: '{B079FC70-750D-33DF-94B0-C07A51C94B03}'
+    UpgradeCode: '{7F9C4B2E-8A31-4D56-9C10-2E6F8A1B4D90}'
+Installers:
+  - Architecture: x64
+    InstallerUrl: https://github.com/unnatx-labs/YTD4j/releases/download/v0.1.0/YTD4j-0.1.0-windows-x64.msi
+    InstallerSha256: FA25B78327CB48805AF68BDCA2E1D191F0283C3A00745458B7D79289D16C0984
+    ProductCode: '{B079FC70-750D-33DF-94B0-C07A51C94B03}'
+ManifestType: installer
+ManifestVersion: 1.9.0

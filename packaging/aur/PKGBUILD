@@ -1,0 +1,38 @@
+# Maintainer: unnatx-labs <https://github.com/unnatx-labs/YTD4j>
+pkgname=ytd4j-bin
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Clean, cross-platform Java Swing desktop wrapper for yt-dlp and ffmpeg"
+arch=('x86_64')
+url="https://github.com/unnatx-labs/YTD4j"
+license=('MIT')
+depends=('alsa-lib' 'freetype2' 'libx11' 'libxext' 'libxi' 'libxrender' 'libxtst' 'zlib')
+optdepends=(
+    'yt-dlp: use system yt-dlp instead of YTD4j managed binary'
+    'ffmpeg: use system ffmpeg instead of YTD4j managed binary'
+)
+provides=('ytd4j')
+conflicts=('ytd4j')
+options=('!strip')
+source=(
+    "YTD4j-${pkgver}-linux-x64-portable.tar.gz::https://github.com/unnatx-labs/YTD4j/releases/download/v${pkgver}/YTD4j-${pkgver}-linux-x64-portable.tar.gz"
+    "ytd4j.desktop"
+    "LICENSE::https://raw.githubusercontent.com/unnatx-labs/YTD4j/v${pkgver}/LICENSE"
+)
+sha256sums=(
+    'a7d277a1464733b83b4dbd0cb8dee32fa9b5567158e839d376459fc3e6157a36'
+    'SKIP'
+    'SKIP'
+)
+
+package() {
+    install -dm755 "${pkgdir}/opt/ytd4j"
+    cp -a "${srcdir}/YTD4j/." "${pkgdir}/opt/ytd4j/"
+
+    install -dm755 "${pkgdir}/usr/bin"
+    ln -s /opt/ytd4j/bin/YTD4j "${pkgdir}/usr/bin/ytd4j"
+
+    install -Dm644 "${srcdir}/YTD4j/lib/YTD4j.png" "${pkgdir}/usr/share/icons/hicolor/256x256/apps/ytd4j.png"
+    install -Dm644 "${srcdir}/ytd4j.desktop" "${pkgdir}/usr/share/applications/ytd4j.desktop"
+    install -Dm644 "${srcdir}/LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+}

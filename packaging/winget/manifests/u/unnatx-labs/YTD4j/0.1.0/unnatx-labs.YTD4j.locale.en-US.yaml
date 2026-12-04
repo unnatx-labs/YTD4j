@@ -1,0 +1,31 @@
+# Created using YTD4j packaging scripts
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.9.0.schema.json
+
+PackageIdentifier: unnatx-labs.YTD4j
+PackageVersion: 0.1.0
+PackageLocale: en-US
+Publisher: unnatx-labs
+PublisherUrl: https://github.com/unnatx-labs
+PublisherSupportUrl: https://github.com/unnatx-labs/YTD4j/issues
+Author: unnatx-labs
+PackageName: YTD4j
+PackageUrl: https://github.com/unnatx-labs/YTD4j
+License: MIT
+LicenseUrl: https://github.com/unnatx-labs/YTD4j/blob/main/LICENSE
+Copyright: Copyright (c) 2026 unnatx-labs
+ShortDescription: Clean, cross-platform Java Swing desktop wrapper for yt-dlp and ffmpeg
+Description: |-
+  YTD4j is an open-source, cross-platform desktop wrapper around yt-dlp and ffmpeg built with Java 21, Swing (FlatLaf + MigLayout), and Spring Context.
+  Features include single video and playlist probing, quality presets and exact format selection, a concurrent download queue with live progress, subtitle embedding, speed rate limiting, download history, and one-click managed yt-dlp/ffmpeg updates.
+Moniker: ytd4j
+Tags:
+  - yt-dlp
+  - ffmpeg
+  - downloader
+  - video
+  - audio
+  - java
+  - swing
+ReleaseNotesUrl: https://github.com/unnatx-labs/YTD4j/releases/tag/v0.1.0
+ManifestType: defaultLocale
+ManifestVersion: 1.9.0

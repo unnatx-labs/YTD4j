@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=YTD4j
+Comment=Clean, cross-platform Java Swing desktop wrapper for yt-dlp and ffmpeg
+Exec=ytd4j %U
+Icon=com.unnatxlabs.ytd4j
+Terminal=false
+Type=Application
+Categories=AudioVideo;Network;Java;
+Keywords=youtube;video;audio;downloader;yt-dlp;ffmpeg;
+StartupWMClass=com-unnatxlabs-ytd4j-Ytd4jApplication

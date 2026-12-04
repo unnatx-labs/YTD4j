@@ -49,14 +49,25 @@ Download the latest native package from the [**GitHub Releases**](https://github
 - **Portable**: Download `YTD4j-<version>-windows-x64-portable.zip`, extract anywhere, and run `YTD4j.exe`.
 
 ### macOS (`arm64`)
-- Download `YTD4j-<version>-macos-arm64.dmg`, open it, and drag **YTD4j.app** to **Applications**.
+- **Homebrew Cask**:
+  ```bash
+  brew tap unnatx-labs/tap
+  brew install --cask ytd4j
+  ```
+- **DMG Installer**: Download `YTD4j-<version>-macos-arm64.dmg`, open it, and drag **YTD4j.app** to **Applications**.
 - > **Note (Unsigned Open-Source Build):** On first launch, macOS Gatekeeper may warn that the app is from an unidentified developer. Right-click `YTD4j.app` → **Open**, or run:
   > ```bash
   > xattr -dr com.apple.quarantine /Applications/YTD4j.app
   > ```
 
 ### Linux (`x64`)
-- **Debian / Ubuntu**:
+- **APT Repository (Ubuntu / Debian / Linux Mint)**:
+  ```bash
+  echo "deb [arch=amd64 trusted=yes] https://unnatx-labs.github.io/apt-repo stable main" | sudo tee /etc/apt/sources.list.d/unnatx-labs.list
+  sudo apt update
+  sudo apt install ytd4j
+  ```
+- **Direct `.deb` Package**:
   ```bash
   sudo apt install ./YTD4j-<version>-linux-x64.deb
   ```
@@ -65,6 +76,7 @@ Download the latest native package from the [**GitHub Releases**](https://github
   tar -xzf YTD4j-<version>-linux-x64-portable.tar.gz
   ./YTD4j/bin/YTD4j
   ```
+- **Flatpak / Arch AUR / Winget**: Ready-to-build manifests are included in [`packaging/`](packaging/DISTRIBUTION.md).
 
 ### Verify Downloads (SHA-256)
 Every release includes a `SHA256SUMS.txt` file:
